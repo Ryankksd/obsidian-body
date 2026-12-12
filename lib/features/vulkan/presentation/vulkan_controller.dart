@@ -16,6 +16,7 @@ import '../data/demo_vulkan_client.dart';
 import '../data/vulkan_client.dart';
 import '../data/vulkan_repository.dart';
 import '../domain/context_builder.dart';
+import '../domain/vulkan_scope.dart';
 
 final vulkanClientProvider = Provider<VulkanClient>((ref) {
   final auth = ref.watch(authRepositoryProvider);
@@ -91,9 +92,22 @@ class VulkanChatController extends Notifier<VulkanChatState> {
     final message = text.trim();
     if (message.isEmpty || state.streaming) return;
 
+    final inConversation = state.conversationId != null;
     var conversationId = state.conversationId;
     conversationId ??= await _repo.createConversation(message);
     await _repo.addMessage(conversationId, 'user', message);
+
+    // Limite do Vulkan: só treino. Fora do escopo e cumprimentos são
+    // respondidos aqui mesmo, sem chamar a IA (nem gastar a cota diária).
+    final verdict = VulkanScope.classify(message, inConversation: inConversation);
+    if (verdict == ScopeVerdict.offTopic || verdict == ScopeVerdict.greeting) {
+      final name = _userName();
+      final reply = verdict == ScopeVerdict.offTopic ? VulkanScope.refusal(name) : VulkanScope.greetingReply(name);
+      await _repo.addMessage(conversationId, 'assistant', reply);
+      state = VulkanChatState(conversationId: conversationId);
+      return;
+    }
+
     state = VulkanChatState(conversationId: conversationId, streaming: true);
 
     final history = await _repo.messages(conversationId);
@@ -104,9 +118,7 @@ class VulkanChatController extends Notifier<VulkanChatState> {
     } catch (_) {
       context = null;
     }
-    final profile = ref.read(profileProvider).value;
-    final user = ref.read(currentUserProvider);
-    final name = (profile?.name.isNotEmpty ?? false) ? profile!.name : (user?.name ?? '');
+    final name = _userName();
 
     final buffer = StringBuffer();
     final completer = Completer<void>();
@@ -136,6 +148,13 @@ class VulkanChatController extends Notifier<VulkanChatState> {
     final reply = buffer.toString().trim();
     if (reply.isNotEmpty) await _repo.addMessage(conversationId, 'assistant', reply);
     state = state.copyWith(streaming: false, streamingText: '');
+  }
+
+  String _userName() {
+    final profile = ref.read(profileProvider).value;
+    final user = ref.read(currentUserProvider);
+    final name = (profile?.name.isNotEmpty ?? false) ? profile!.name : (user?.name ?? '');
+    return name.isEmpty ? 'atleta' : name;
   }
 
   Future<void> stop() async {

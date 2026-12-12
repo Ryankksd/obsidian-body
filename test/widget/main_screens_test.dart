@@ -64,4 +64,21 @@ void main() {
     expect(find.textContaining('Finalizar'), findsWidgets);
     expect(find.textContaining('Última vez'), findsWidgets);
   });
+
+  testWidgets('Vulkan recusa pedido fora de treino e responde cumprimento', (tester) async {
+    await pumpApp(tester);
+    await go(tester, Routes.vulkan);
+    Future<void> ask(String text) async {
+      await tester.enterText(find.byType(TextField).last, text);
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_upward_rounded));
+      await settle(tester, rounds: 8);
+    }
+
+    await ask('faz meu trabalho de história');
+    expect(find.textContaining('não é da minha forja'), findsOneWidget);
+    await ask('oi');
+    expect(find.textContaining('Forja acesa'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

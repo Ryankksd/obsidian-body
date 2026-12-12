@@ -109,14 +109,15 @@ class DemoVulkanClient implements VulkanClient {
           'Continue. Pedra bruta não vira obsidiana sem calor.';
     }
 
-    return 'Estou aqui, $name. Sou o Vulkan — o fogo que forja a obsidiana.\n\n'
-        'Posso:\n'
-        '- **Montar uma ficha** sob medida e salvar direto no app\n'
-        '- **Analisar sua evolução** e apontar estagnação\n'
-        '- **Sugerir progressão de carga**\n'
-        '- **Substituir exercícios** quando faltar equipamento\n'
-        '- Tirar dúvidas de **execução** e **nutrição**\n\n'
-        'Fale o que você precisa. Sem rodeios.\n\n'
-        '_Modo Demonstração: respostas offline de exemplo. Configure o Supabase e a chave de IA para o Vulkan completo._';
+    return 'Boa pergunta de treino, $name — mas no **Modo Demonstração** eu respondo só com roteiros prontos, '
+        'sem a IA de verdade.\n\n'
+        'Teste um destes assuntos:\n'
+        '- **Montar uma ficha** (ex.: "monte uma ficha PPL")\n'
+        '- **Analisar minha evolução**\n'
+        '- **Quando subir a carga**\n'
+        '- **Substituir exercício** (ex.: "tô sem barra hoje")\n'
+        '- **Proteína e calorias**\n'
+        '- **Estagnação**\n\n'
+        '_Para respostas completas a qualquer dúvida de treino, configure o Supabase e a chave de IA (docs/SETUP.md)._';
   }
 }
