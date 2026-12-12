@@ -82,8 +82,6 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
-  assets:
-    - assets/images/
   fonts:
     - family: Sora
       fonts:
@@ -105,3 +103,23 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter-700.ttf
           weight: 700
+
+flutter_launcher_icons:
+  image_path: assets/images/icon.png
+  android: true
+  adaptive_icon_background: "#08080A"
+  adaptive_icon_foreground: assets/images/icon_foreground.png
+  min_sdk_android: 21
+  windows:
+    generate: true
+    image_path: assets/images/icon.png
+    icon_size: 256
+
+flutter_native_splash:
+  color: "#08080A"
+  image: assets/images/splash_logo.png
+  android_12:
+    color: "#08080A"
+    image: assets/images/icon_foreground.png
+    icon_background_color: "#08080A"
+  fullscreen: false

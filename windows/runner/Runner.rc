@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "io.obsidianbody" "\0"
-            VALUE "FileDescription", "obsidian_body" "\0"
+            VALUE "CompanyName", "Ryan Martins" "\0"
+            VALUE "FileDescription", "Obsidian Body - Forje seu corpo." "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "obsidian_body" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 io.obsidianbody. All rights reserved." "\0"
-            VALUE "OriginalFilename", "obsidian_body.exe" "\0"
-            VALUE "ProductName", "obsidian_body" "\0"
+            VALUE "InternalName", "ObsidianBody" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Ryan Martins. MIT." "\0"
+            VALUE "OriginalFilename", "ObsidianBody.exe" "\0"
+            VALUE "ProductName", "Obsidian Body" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
