@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-12-12
+
+### Adicionado
+- **Backend real ativado:** contas com e-mail e senha, sincronização na nuvem entre Android e Windows e o Vulkan com IA de verdade (Gemini).
+- Recuperação de senha pelo link do e-mail também no Windows (o app recebe o retorno do navegador).
+
+### Segurança
+- Permissões explícitas da Data API: só usuários autenticados acessam as próprias linhas; visitantes não acessam nada.
+
 ## [1.1.0] - 2026-12-12
 
 ### Alterado
