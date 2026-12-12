@@ -78,6 +78,7 @@ O **Vulkan** é o espírito do vulcão que forja a obsidiana — e seu treinador
 - Lê seu histórico (com sua permissão) e aponta **estagnação**, desequilíbrios e quedas de frequência
 - Sugere progressão de carga, substitui exercícios ("tô sem barra hoje"), tira dúvidas de técnica e nutrição
 - Respostas em **streaming**, histórico de conversas e sugestões rápidas
+- **Só fala de treino**: trabalhos, textos, código e outros assuntos são recusados
 - **Nunca** dá diagnóstico médico
 
 A chave da IA fica **só no servidor** (Supabase Edge Function), com limite diário por usuário; o provedor é configurável entre **Gemini** e **Claude**. Persona completa em [docs/VULKAN.md](docs/VULKAN.md).
@@ -152,7 +153,7 @@ flutter run --dart-define-from-file=.env
 Qualidade:
 ```bash
 flutter analyze --fatal-infos
-flutter test                                  # 74 testes: unidade, dados (SQLite em memória) e widgets
+flutter test                                  # 117 testes: unidade, dados (SQLite em memória) e widgets
 dart run build_runner build                   # após alterar tabelas do Drift
 flutter test tool/screenshots_test.dart       # regera as screenshots do README
 ```

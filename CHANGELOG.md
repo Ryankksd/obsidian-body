@@ -3,6 +3,14 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.1.0] - 2026-12-12
+
+### Alterado
+- **Vulkan agora é exclusivamente um assistente de treino.** Ele só responde sobre treino, academia, exercícios, técnica, nutrição para treino e recuperação. Trabalhos, textos, código, traduções e outros assuntos são recusados.
+- O limite vale em duas camadas: um filtro no app (que responde na hora, sem gastar a cota da IA) e regras reforçadas no servidor contra pedidos fora do escopo e tentativas de tirar o Vulkan do papel.
+- Cumprimentos ("oi", "tudo bem?") recebem uma resposta curta em vez da apresentação completa.
+- Modo Demonstração: perguntas de treino sem roteiro pronto agora mostram os assuntos disponíveis.
+
 ## [1.0.1] - 2026-12-12
 
 ### Corrigido
