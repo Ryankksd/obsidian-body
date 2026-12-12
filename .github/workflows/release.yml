@@ -20,7 +20,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          # O lint do AGP usa APIs do Java 21 (List.removeLast); o código continua com alvo Java 17.
+          java-version: '21'
           cache: gradle
       - uses: subosito/flutter-action@v2
         with:
@@ -41,13 +42,13 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          # Repositórios Maven às vezes devolvem 429 (rate limit): tenta até 4 vezes.
-          for i in 1 2 3 4; do
+          # Repositórios Maven às vezes devolvem 429 (rate limit): tenta até 3 vezes.
+          for i in 1 2 3; do
             flutter build apk --release \
               --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
               --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }} \
               --dart-define=GOOGLE_WEB_CLIENT_ID=${{ secrets.GOOGLE_WEB_CLIENT_ID }} && break
-            if [ "$i" = 4 ]; then exit 1; fi
+            if [ "$i" = 3 ]; then exit 1; fi
             echo "Build falhou (tentativa $i), aguardando para tentar de novo..."; sleep $((i * 45))
           done
           mkdir -p dist
