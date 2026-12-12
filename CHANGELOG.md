@@ -1,0 +1,29 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto são documentadas aqui.
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [1.0.0] - 2026-12-12
+
+Primeira versão pública do **Obsidian Body — Forje seu corpo.** 🔥
+
+### Adicionado
+- App nativo para **Android** e **Windows** a partir de um único código Flutter.
+- **Login** com Google (nativo no Android; navegador + retorno por loopback no Windows) e e-mail/senha com verificação de e-mail e recuperação de senha por link ou código.
+- **Sessão persistente** ("Manter conectado", marcado por padrão) guardada no armazenamento seguro do sistema (Keystore / DPAPI), com refresh automático, "Sair" e "Sair de todos os dispositivos".
+- **Desbloqueio por biometria/PIN** opcional (digital no Android, Windows Hello).
+- **Modo Demonstração** offline com dados de exemplo quando o app é compilado sem chaves do Supabase.
+- **Biblioteca com 167 exercícios** em PT-BR (músculo, equipamento, secundários, instruções), busca, filtros e exercícios personalizados.
+- **Fichas** (ABC, PPL, Upper/Lower…) com séries, reps, carga, RPE/RIR e tipos de série (aquecimento, normal, drop set, falha).
+- **Treino ativo**: registro rápido, "última vez", timer de descanso automático com notificação, cronômetro, notas e sugestão de sobrecarga progressiva.
+- **Ferramentas**: calculadora de anilhas, aquecimento e 1RM (Epley/Brzycki).
+- **Histórico** com calendário e sequências; **detecção automática de PRs** com celebração de brasas.
+- **Progresso**: gráficos por exercício (carga, 1RM estimado, volume), volume semanal por músculo e mapa muscular de calor (frente/costas).
+- **Corpo**: medidas com gráficos e fotos de progresso privadas com comparação lado a lado.
+- **Nutrição** básica: metas de kcal/macros e água.
+- **Conquistas** temáticas ("Rocha Bruta", "Lapidado", "Obsidiana Pura"…) e resumo semanal/mensal.
+- **Vulkan**, o agente de IA: chat com streaming, histórico, sugestões rápidas, leitura do seu contexto (com permissão) e criação de fichas salvas com um toque. Chave da IA apenas na Edge Function (Gemini ou Claude).
+- **Sincronização offline-first** com Supabase (Postgres + RLS em todas as tabelas).
+- Exportação/importação **JSON** e **CSV**, exclusão de conta (LGPD).
+- Lembretes de treino configuráveis, kg/lb, descanso padrão, tema escuro/claro.
+- CI (analyze + testes) e release automatizado (APK assinado, instalador e zip para Windows).
