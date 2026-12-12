@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-12-12
+
+### Adicionado
+- **Novo visual do Vulkan:** um mascote de obsidiana nascido do vulcão, com rachaduras de lava, olhos de brasa e uma chaminha na cabeça. Ele respira, pisca e se anima enquanto pensa.
+
+### Alterado
+- O Vulkan conversa de forma mais humana: parágrafos curtos, sem títulos nem listas (a não ser quando você pede uma ficha), e pergunta de volta quando precisa de mais informação.
+- Respostas bem mais rápidas (a primeira palavra chega em cerca de 1 segundo).
+
 ## [1.2.2] - 2026-12-12
 
 ### Adicionado
