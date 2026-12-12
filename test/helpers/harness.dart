@@ -74,6 +74,9 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 
+/// Envolve o app inteiro (usado para capturar screenshots).
+final appBoundaryKey = GlobalKey();
+
 enum TestScreen {
   phone(Size(390, 844)),
   desktop(Size(1440, 900));
@@ -117,7 +120,7 @@ Future<AppHarness> pumpApp(
         authRepositoryProvider.overrideWithValue(repo),
         supabaseClientProvider.overrideWithValue(null),
       ],
-      child: const ObsidianApp(),
+      child: RepaintBoundary(key: appBoundaryKey, child: const ObsidianApp()),
     ),
   );
   await settle(tester);
