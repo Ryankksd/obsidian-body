@@ -5,7 +5,8 @@
 // Variáveis (supabase secrets set ...):
 //   AI_PROVIDER         "gemini" | "anthropic"       (padrão: gemini)
 //   GEMINI_API_KEY      chave do Google AI Studio      (se provider = gemini)
-//   GEMINI_MODEL        padrão: gemini-flash-latest (com descoberta automática se sumir)
+//   GEMINI_MODEL        padrão: gemini-flash-latest (com descoberta automática se sumir); produção usa gemini-3.5-flash
+//   GEMINI_THINKING     nível de raciocínio do Gemini 3 (padrão: low; respostas em ~6 s)
 //   ANTHROPIC_API_KEY   chave da Anthropic             (se provider = anthropic)
 //   ANTHROPIC_MODEL     padrão: claude-sonnet-5-5
 //   VULKAN_DAILY_LIMIT  mensagens por usuário por dia  (padrão: 50)
@@ -85,19 +86,31 @@ async function streamGemini(
       role: m.role === "assistant" ? "model" : "user",
       parts: [{ text: m.content }],
     })),
-    generationConfig: { temperature: 0.8, maxOutputTokens: 4096 },
+    generationConfig: {
+      temperature: 0.8,
+      maxOutputTokens: 4096,
+      // Raciocínio curto: o Vulkan responde em segundos, não em meio minuto.
+      thinkingConfig: { thinkingLevel: Deno.env.get("GEMINI_THINKING") ?? "low" },
+    },
   });
   const call = (model: string) =>
     fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
-      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body },
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body,
+        signal: AbortSignal.timeout(60_000),
+      },
     );
 
   // O Google aposenta modelos com o tempo. Usamos o apelido "flash-latest"
   // (sempre o Flash atual) e, se um modelo sumir (404), descobrimos um Flash
   // disponível pela lista de modelos da própria chave.
   let model = Deno.env.get("GEMINI_MODEL") ?? cachedGeminiModel ?? "gemini-flash-latest";
+  const t0 = Date.now();
   let res = await call(model);
+  console.log(`gemini ${model} -> ${res.status} em ${Date.now() - t0}ms`);
   if (res.status === 404) {
     await res.body?.cancel();
     const fallback = await discoverGeminiModel(key);
@@ -249,6 +262,9 @@ Deno.serve(async (req) => {
     async start(controller) {
       const send = (payload: unknown) =>
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
+      // Comentário SSE imediato: faz o gateway enviar os cabeçalhos já, sem
+      // esperar o primeiro token da IA.
+      controller.enqueue(encoder.encode(": forja acesa\n\n"));
       try {
         const emit = (delta: string) => send({ delta });
         if (provider === "anthropic" || provider === "claude") {
