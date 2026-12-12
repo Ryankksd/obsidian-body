@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.0.1] - 2026-12-12
+
+### Corrigido
+- Windows: o banco de dados local agora fica na pasta de dados do app (AppData), e não em "Documentos".
+- Build de release: compatibilidade com o compilador MSVC mais novo (Windows Hello) e com a API 37 do Android.
+
 ## [1.0.0] - 2026-12-12
 
 Primeira versão pública do **Obsidian Body — Forje seu corpo.** 🔥
