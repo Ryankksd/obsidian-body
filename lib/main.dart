@@ -13,6 +13,7 @@ import 'core/providers.dart';
 import 'core/services/notification_service.dart';
 import 'data/db/app_database.dart';
 import 'data/seed/demo_seed.dart';
+import 'data/sync/sync_service.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/data/key_value_store.dart';
 import 'features/auth/data/secure_session_storage.dart';
@@ -44,9 +45,11 @@ Future<void> main() async {
     );
     client = Supabase.instance.client;
     auth = SupabaseAuthRepository(client, storage);
+    await discardDemoData(db, prefs, loggedIn: client.auth.currentUser != null);
   } else {
     auth = DemoAuthRepository();
     await DemoSeed.run(db);
+    await prefs.setString(kLocalOwnerKey, kDemoOwner);
   }
 
   unawaited(NotificationService.instance.init());

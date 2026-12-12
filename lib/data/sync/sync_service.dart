@@ -11,6 +11,25 @@ import '../db/app_database.dart';
 
 enum SyncStatus { idle, syncing, offline, error, disabled }
 
+/// Chave que guarda de quem são os dados locais (id do usuário ou [kDemoOwner]).
+const kLocalOwnerKey = 'local_owner';
+const kDemoOwner = 'demo';
+
+/// Dados do Modo Demonstração nunca vão para uma conta real: ao abrir o app
+/// com o backend ligado, apaga os dados locais que vieram do demo (marcados
+/// como [kDemoOwner], ou sem dono em instalações anteriores à 1.2.0, quando
+/// só existia o modo demo) antes de qualquer login.
+Future<void> discardDemoData(AppDatabase db, SharedPreferences prefs, {required bool loggedIn}) async {
+  final owner = prefs.getString(kLocalOwnerKey);
+  if (owner == kDemoOwner || (owner == null && !loggedIn)) {
+    await db.wipeUserData();
+    for (final k in prefs.getKeys().where((k) => k.startsWith('sync_')).toList()) {
+      await prefs.remove(k);
+    }
+    await prefs.remove(kLocalOwnerKey);
+  }
+}
+
 class SyncState {
   const SyncState(this.status, {this.lastSync, this.message});
   final SyncStatus status;
@@ -78,14 +97,14 @@ class SyncService {
   Future<void> ensureOwner() async {
     final uid = _userId;
     if (uid == null) return;
-    final owner = prefs.getString('local_owner');
+    final owner = prefs.getString(kLocalOwnerKey);
     if (owner != null && owner != uid) {
       await db.wipeUserData();
       for (final k in prefs.getKeys().where((k) => k.startsWith('sync_')).toList()) {
         await prefs.remove(k);
       }
     }
-    await prefs.setString('local_owner', uid);
+    await prefs.setString(kLocalOwnerKey, uid);
   }
 
   Future<SyncState> sync() async {
