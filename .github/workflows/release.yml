@@ -75,7 +75,8 @@ jobs:
       - name: Versão
         id: ver
         shell: bash
-        run: echo "version=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "version=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')" >> "$GITHUB_OUTPUT"
       - name: Pacote portátil (.zip)
         shell: pwsh
         run: |
