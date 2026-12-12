@@ -1,0 +1,457 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../services/haptics.dart';
+import '../theme/app_colors.dart';
+
+/// Card com superfície de obsidiana polida: gradiente sutil e reflexo frio
+/// na borda superior.
+class ObsidianCard extends StatelessWidget {
+  const ObsidianCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(18),
+    this.onTap,
+    this.glow = false,
+    this.margin,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final bool glow;
+  final EdgeInsetsGeometry? margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(20);
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        gradient: dark ? AppColors.obsidianSurface : null,
+        color: dark ? null : Colors.white,
+        border: Border.all(
+          color: glow
+              ? AppColors.lava.withValues(alpha: 0.55)
+              : (dark ? const Color(0xFF2A2833) : const Color(0xFFE2DED8)),
+        ),
+        boxShadow: [
+          if (glow) BoxShadow(color: AppColors.lava.withValues(alpha: 0.22), blurRadius: 28, spreadRadius: -6),
+          if (dark) const BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8)),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap == null
+              ? null
+              : () {
+                  Haptics.tap();
+                  onTap!();
+                },
+          child: Stack(
+            children: [
+              if (dark)
+                Positioned(
+                  top: 0,
+                  left: 24,
+                  right: 24,
+                  child: Container(
+                    height: 1,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [Colors.transparent, AppColors.sheen.withValues(alpha: 0.45), Colors.transparent],
+                      ),
+                    ),
+                  ),
+                ),
+              Padding(padding: padding, child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Botão principal com gradiente de lava e brilho.
+class LavaButton extends StatefulWidget {
+  const LavaButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+    this.expand = true,
+    this.compact = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+  final bool expand;
+  final bool compact;
+
+  @override
+  State<LavaButton> createState() => _LavaButtonState();
+}
+
+class _LavaButtonState extends State<LavaButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.onPressed != null && !widget.loading;
+    final height = widget.compact ? 44.0 : 54.0;
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (widget.loading)
+          const SizedBox.square(
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.4, color: Color(0xFF1A0A02)),
+          )
+        else if (widget.icon != null)
+          Icon(widget.icon, size: 20, color: const Color(0xFF1A0A02)),
+        if (widget.loading || widget.icon != null) const SizedBox(width: 10),
+        Flexible(
+          child: Text(
+            widget.label,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: const Color(0xFF1A0A02),
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.4,
+                ),
+          ),
+        ),
+      ],
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.label,
+      child: GestureDetector(
+        onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+        onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+        onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+        onTap: enabled
+            ? () {
+                Haptics.light();
+                widget.onPressed!();
+              }
+            : null,
+        child: AnimatedScale(
+          scale: _pressed ? 0.97 : 1,
+          duration: const Duration(milliseconds: 110),
+          child: AnimatedOpacity(
+            opacity: enabled || widget.loading ? 1 : 0.45,
+            duration: const Duration(milliseconds: 200),
+            child: Container(
+              height: height,
+              width: widget.expand ? double.infinity : null,
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              decoration: BoxDecoration(
+                gradient: AppColors.lavaGradient,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.lava.withValues(alpha: _pressed ? 0.25 : 0.4),
+                    blurRadius: _pressed ? 10 : 22,
+                    spreadRadius: -4,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Center(child: content),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.title, {super.key, this.action, this.onAction, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title.toUpperCase(), style: t.labelSmall?.copyWith(letterSpacing: 1.6)),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle!, style: t.titleLarge),
+                ],
+              ],
+            ),
+          ),
+          if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Estado vazio desenhado (com pedra apagada e chamada para ação).
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+    this.compact = false,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(compact ? 16 : 32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: compact ? 56 : 76,
+                height: compact ? 56 : 76,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const RadialGradient(colors: [Color(0xFF2A2633), AppColors.obsidian1]),
+                  border: Border.all(color: AppColors.obsidian4),
+                ),
+                child: Icon(icon, size: compact ? 26 : 34, color: AppColors.ember.withValues(alpha: 0.85)),
+              ),
+              SizedBox(height: compact ? 12 : 20),
+              Text(title, style: compact ? t.titleMedium : t.headlineSmall, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                textAlign: TextAlign.center,
+              ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 20),
+                LavaButton(label: actionLabel!, onPressed: onAction, expand: false, compact: true),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ErrorState extends StatelessWidget {
+  const ErrorState({super.key, this.message = 'Algo deu errado ao carregar.', this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => EmptyState(
+        icon: Icons.local_fire_department_outlined,
+        title: 'A forja falhou',
+        message: message,
+        actionLabel: onRetry == null ? null : 'Tentar de novo',
+        onAction: onRetry,
+      );
+}
+
+/// Carregamento com brasa pulsando (em vez de spinner genérico).
+class LoadingState extends StatefulWidget {
+  const LoadingState({super.key, this.label});
+  final String? label;
+
+  @override
+  State<LoadingState> createState() => _LoadingStateState();
+}
+
+class _LoadingStateState extends State<LoadingState> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedBuilder(
+              animation: _c,
+              builder: (context, _) => Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color.lerp(AppColors.magma, AppColors.ember, _c.value),
+                  boxShadow: [
+                    BoxShadow(color: AppColors.lava.withValues(alpha: 0.3 + 0.4 * _c.value), blurRadius: 10 + 16 * _c.value),
+                  ],
+                ),
+              ),
+            ),
+            if (widget.label != null) ...[
+              const SizedBox(height: 16),
+              Text(widget.label!, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ],
+        ),
+      );
+}
+
+/// Bloco de estatística compacto.
+class StatTile extends StatelessWidget {
+  const StatTile({super.key, required this.label, required this.value, this.icon, this.accent = false, this.caption});
+
+  final String label;
+  final String value;
+  final String? caption;
+  final IconData? icon;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return ObsidianCard(
+      padding: const EdgeInsets.all(16),
+      glow: accent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: accent ? AppColors.lava : AppColors.textSecondary),
+                const SizedBox(width: 6),
+              ],
+              Expanded(child: Text(label.toUpperCase(), style: t.labelSmall, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: t.headlineMedium?.copyWith(color: accent ? AppColors.ember : null),
+            ),
+          ),
+          if (caption != null) ...[
+            const SizedBox(height: 2),
+            Text(caption!, style: t.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Selo de tag pequeno.
+class Pill extends StatelessWidget {
+  const Pill(this.text, {super.key, this.color, this.icon});
+  final String text;
+  final Color? color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.textSecondary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: c.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: c), const SizedBox(width: 4)],
+          Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c, letterSpacing: 0.3)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Mostra um SnackBar padronizado.
+void showSnack(BuildContext context, String message, {bool error = false}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              error ? Icons.error_outline : Icons.local_fire_department,
+              color: error ? AppColors.danger : AppColors.ember,
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+      ),
+    );
+}
+
+/// Diálogo de confirmação padronizado.
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Confirmar',
+  bool destructive = false,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+        FilledButton(
+          style: destructive ? FilledButton.styleFrom(backgroundColor: AppColors.danger) : null,
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
