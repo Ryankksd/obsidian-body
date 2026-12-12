@@ -84,14 +84,14 @@ class _PlateCalculatorState extends ConsumerState<PlateCalculator> {
               ),
             ),
             const SizedBox(width: 12),
-            SizedBox(
-              width: 150,
+            Expanded(
               child: DropdownButtonFormField<double>(
+                isExpanded: true,
                 initialValue: _bar,
                 decoration: const InputDecoration(labelText: 'Barra'),
                 items: [
                   for (final b in bars)
-                    DropdownMenuItem(value: b, child: Text(b == 0 ? 'Sem barra' : '${Fmt.number(b)} ${unit.key}')),
+                    DropdownMenuItem(value: b, child: Text(b == 0 ? 'Sem barra' : '${Fmt.number(b)} ${unit.key}', overflow: TextOverflow.ellipsis)),
                 ],
                 onChanged: (v) => setState(() => _bar = v ?? _bar),
               ),

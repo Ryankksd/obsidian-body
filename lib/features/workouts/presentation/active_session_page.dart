@@ -202,7 +202,14 @@ class _SessionBodyState extends ConsumerState<_SessionBody> {
                             const SizedBox(width: 4),
                             Text(Fmt.duration(elapsed), style: t.labelMedium?.copyWith(color: AppColors.ember, fontFeatures: const [FontFeature.tabularFigures()])),
                             const SizedBox(width: 12),
-                            Text('${view.doneSets}/${view.totalSets} séries · ${Fmt.tonnage(view.volume, unit)}', style: t.labelMedium),
+                            Flexible(
+                              child: Text(
+                                '${view.doneSets}/${view.totalSets} séries · ${Fmt.tonnage(view.volume, unit)}',
+                                style: t.labelMedium,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
                           ],
                         ),
                       ],

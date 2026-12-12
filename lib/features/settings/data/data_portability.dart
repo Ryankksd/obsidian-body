@@ -56,13 +56,19 @@ class DataPortability {
         r.data['exercise'],
         (r.read<int>('set_index')) + 1,
         r.data['set_type'],
-        r.data['weight'].toString().replaceAll('.', ','),
+        _num(r.data['weight']),
         r.data['reps'],
-        r.data['rpe']?.toString().replaceAll('.', ',') ?? '',
+        _num(r.data['rpe']),
         r.data['rir'] ?? '',
       ].map(esc).join(';'));
     }
     return b.toString();
+  }
+
+  static String _num(Object? v) {
+    if (v is! num) return '';
+    final d = v.toDouble();
+    return (d == d.roundToDouble() ? d.toStringAsFixed(0) : d.toString()).replaceAll('.', ',');
   }
 
   /// Importa um JSON exportado (mescla: linhas com o mesmo id são substituídas).

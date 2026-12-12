@@ -140,8 +140,15 @@ class NutritionPage extends ConsumerWidget {
                           children: [
                             Text(Fmt.time(l.date), style: t.labelMedium),
                             const SizedBox(width: 14),
-                            Expanded(child: Text(l.label.isEmpty ? 'Refeição' : l.label, style: t.titleSmall)),
-                            Text('${l.kcal} kcal · P${l.protein} C${l.carbs} G${l.fat}', style: t.bodySmall),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(l.label.isEmpty ? 'Refeição' : l.label, style: t.titleSmall, overflow: TextOverflow.ellipsis),
+                                  Text('${l.kcal} kcal · P${l.protein} C${l.carbs} G${l.fat}', style: t.bodySmall),
+                                ],
+                              ),
+                            ),
                             IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () => repo.remove(l.id)),
                           ],
                         ),

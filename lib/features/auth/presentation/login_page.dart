@@ -158,7 +158,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       child: Text('Manter conectado', style: t.bodyMedium),
                     ),
                   ),
-                  TextButton(onPressed: () => context.push(Routes.forgot), child: const Text('Esqueci minha senha')),
+                  Flexible(
+                    child: TextButton(
+                      onPressed: () => context.push(Routes.forgot),
+                      child: const Text('Esqueci minha senha', overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
                 ],
               ),
               if (_error != null) ...[
@@ -168,8 +173,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               const SizedBox(height: 18),
               LavaButton(label: 'Entrar', icon: Icons.login, loading: _loadingEmail, onPressed: busy ? null : _emailLogin),
               const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text('Não tem conta?', style: t.bodyMedium?.copyWith(color: AppColors.textSecondary)),
                   TextButton(onPressed: () => context.push(Routes.signup), child: const Text('Criar conta')),

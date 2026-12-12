@@ -65,7 +65,8 @@ class SettingsPage extends ConsumerWidget {
                       ListTile(
                         leading: const Icon(Icons.flag_outlined),
                         title: const Text('Objetivo'),
-                        trailing: DropdownButton<String>(
+                        subtitle: DropdownButton<String>(
+                          isExpanded: true,
                           value: TrainingGoal.fromKey(p.goal).key,
                           underline: const SizedBox(),
                           items: [for (final g in TrainingGoal.values) DropdownMenuItem(value: g.key, child: Text(g.label))],
@@ -138,7 +139,8 @@ class SettingsPage extends ConsumerWidget {
                       ListTile(
                         leading: const Icon(Icons.dark_mode_outlined),
                         title: const Text('Tema'),
-                        trailing: DropdownButton<ThemeMode>(
+                        subtitle: DropdownButton<ThemeMode>(
+                          isExpanded: true,
                           value: settings.themeMode,
                           underline: const SizedBox(),
                           items: const [

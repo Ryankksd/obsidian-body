@@ -103,8 +103,10 @@ class _OneRmCalculatorState extends ConsumerState<_OneRmCalculator> {
         ),
         Center(child: Text('1RM estimado (média)', style: t.bodySmall)),
         const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        Wrap(
+          alignment: WrapAlignment.spaceEvenly,
+          spacing: 16,
+          runSpacing: 4,
           children: [
             Text('Epley: ${Fmt.number(epley, maxDecimals: 1)}', style: t.bodyMedium),
             Text('Brzycki: ${Fmt.number(brzycki, maxDecimals: 1)}', style: t.bodyMedium),

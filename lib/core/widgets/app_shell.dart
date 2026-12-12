@@ -134,12 +134,18 @@ class _Sidebar extends ConsumerWidget {
                 children: [
                   const ObsidianLogo(size: 40),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('OBSIDIAN', style: t.titleLarge?.copyWith(letterSpacing: 3, fontWeight: FontWeight.w800)),
-                      Text('B O D Y', style: t.labelSmall?.copyWith(color: AppColors.ember, letterSpacing: 4)),
-                    ],
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('OBSIDIAN', style: t.titleLarge?.copyWith(letterSpacing: 3, fontWeight: FontWeight.w800)),
+                          Text('B O D Y', style: t.labelSmall?.copyWith(color: AppColors.ember, letterSpacing: 4)),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
