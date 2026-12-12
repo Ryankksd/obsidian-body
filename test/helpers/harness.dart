@@ -59,6 +59,10 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> verifyRecoveryCode({required String email, required String code}) async {}
   @override
+  Future<void> waitForRecoveryLink() async {}
+  @override
+  Future<void> cancelRecoveryLink() async {}
+  @override
   Future<void> updatePassword(String newPassword) async {}
   @override
   Future<void> updateName(String name) async {}

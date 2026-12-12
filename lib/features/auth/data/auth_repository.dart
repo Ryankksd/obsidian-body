@@ -6,6 +6,7 @@ import '../../../core/config/env.dart';
 import '../domain/session_policy.dart';
 import 'auth_failure.dart';
 import 'google_auth.dart';
+import 'loopback_callback.dart';
 import 'secure_session_storage.dart';
 
 class AppUser {
@@ -55,6 +56,15 @@ abstract interface class AuthRepository {
   Future<void> resendConfirmation(String email);
   Future<void> sendPasswordReset(String email);
   Future<void> verifyRecoveryCode({required String email, required String code});
+
+  /// Desktop: espera o usuário abrir o link de recuperação neste computador
+  /// (retorno pelo servidor loopback). Completa quando a sessão de
+  /// recuperação é criada ou com [AuthFailure]. No Android não faz nada (o
+  /// deep link cuida disso).
+  Future<void> waitForRecoveryLink();
+
+  /// Interrompe [waitForRecoveryLink].
+  Future<void> cancelRecoveryLink();
   Future<void> updatePassword(String newPassword);
   Future<void> updateName(String name);
   Future<void> signOut({bool allDevices = false});
@@ -173,8 +183,44 @@ class SupabaseAuthRepository implements AuthRepository {
       );
 
   @override
-  Future<void> sendPasswordReset(String email) =>
-      _guard(() => _client.auth.resetPasswordForEmail(email.trim(), redirectTo: Env.authRedirectUrl));
+  Future<void> sendPasswordReset(String email) => _guard(() => _client.auth.resetPasswordForEmail(
+        email.trim(),
+        // No Windows o link volta para o app pelo loopback; no Android, pelo deep link.
+        redirectTo: LoopbackCallback.isDesktop ? LoopbackCallback.redirectUrl : Env.authRedirectUrl,
+      ));
+
+  LoopbackCallback? _recoveryLoopback;
+
+  @override
+  Future<void> waitForRecoveryLink() async {
+    if (!LoopbackCallback.isDesktop || _recoveryLoopback != null) return;
+    final loopback = _recoveryLoopback = await LoopbackCallback.open();
+    try {
+      final params = await loopback.waitForCallback(
+        timeout: const Duration(minutes: 30),
+        timeoutMessage: 'O link expirou. Peça um novo e-mail de recuperação.',
+        successMessage: 'Tudo certo! Volte ao app para criar sua nova senha.',
+        failureMessage: 'Link inválido ou expirado. Volte ao app e peça um novo e-mail.',
+      );
+      final code = params['code'];
+      if (code == null) {
+        throw AuthFailure(params['error_description'] ?? 'Link inválido ou expirado. Peça um novo e-mail.');
+      }
+      await _guard(() => _client.auth.exchangeCodeForSession(code));
+    } on StateError {
+      // Servidor fechado por cancelRecoveryLink() antes do retorno.
+    } finally {
+      _recoveryLoopback = null;
+      await loopback.close();
+    }
+  }
+
+  @override
+  Future<void> cancelRecoveryLink() async {
+    final loopback = _recoveryLoopback;
+    _recoveryLoopback = null;
+    await loopback?.close();
+  }
 
   @override
   Future<void> verifyRecoveryCode({required String email, required String code}) =>
@@ -252,6 +298,10 @@ class DemoAuthRepository implements AuthRepository {
   Future<void> sendPasswordReset(String email) async => _unavailable();
   @override
   Future<void> verifyRecoveryCode({required String email, required String code}) async => _unavailable();
+  @override
+  Future<void> waitForRecoveryLink() async => _unavailable();
+  @override
+  Future<void> cancelRecoveryLink() async {}
   @override
   Future<void> updatePassword(String newPassword) async => _unavailable();
   @override

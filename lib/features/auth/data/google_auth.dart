@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/config/env.dart';
 import 'auth_failure.dart';
+import 'loopback_callback.dart';
 
 /// Login com Google nas duas plataformas:
 /// - Android: Google Sign-In nativo (Credential Manager) → ID token →
@@ -53,43 +53,31 @@ class GoogleAuth {
   }
 
   Future<void> _signInDesktopLoopback() async {
-    HttpServer server;
-    try {
-      server = await HttpServer.bind(InternetAddress.loopbackIPv4, Env.oauthLoopbackPort);
-    } on SocketException {
-      throw AuthFailure(
-        'A porta ${Env.oauthLoopbackPort} está em uso. Feche outros apps e tente novamente.',
-      );
-    }
-    final redirect = 'http://127.0.0.1:${Env.oauthLoopbackPort}/auth/callback';
+    final loopback = await LoopbackCallback.open();
     try {
       final oauth = await _client.auth.getOAuthSignInUrl(
         provider: OAuthProvider.google,
-        redirectTo: redirect,
+        redirectTo: LoopbackCallback.redirectUrl,
         queryParams: const {'prompt': 'select_account'},
       );
       final launched = await launchUrl(Uri.parse(oauth.url), mode: LaunchMode.externalApplication);
       if (!launched) throw const AuthFailure('Não foi possível abrir o navegador.');
 
-      final request = await server
-          .firstWhere((r) => r.uri.path == '/auth/callback')
-          .timeout(const Duration(minutes: 5), onTimeout: () => throw const AuthFailure('Tempo esgotado no login com Google.'));
-
-      final code = request.uri.queryParameters['code'];
-      final error = request.uri.queryParameters['error_description'] ?? request.uri.queryParameters['error'];
-      request.response
-        ..statusCode = 200
-        ..headers.contentType = ContentType.html
-        ..write(_callbackHtml(success: code != null));
-      await request.response.close();
-
+      final params = await loopback.waitForCallback(
+        timeout: const Duration(minutes: 5),
+        timeoutMessage: 'Tempo esgotado no login com Google.',
+        successMessage: 'Login concluído. Pode fechar esta aba e voltar ao app.',
+        failureMessage: 'Login não concluído. Volte ao app e tente novamente.',
+      );
+      final code = params['code'];
+      final error = params['error_description'] ?? params['error'];
       if (code == null) {
         if (error != null && error.contains('access_denied')) throw const AuthCancelled();
         throw AuthFailure('Login com Google não concluído${error != null ? ': $error' : '.'}');
       }
       await _client.auth.exchangeCodeForSession(code);
     } finally {
-      await server.close(force: true);
+      await loopback.close();
     }
   }
 
@@ -98,12 +86,4 @@ class GoogleAuth {
       await GoogleSignIn.instance.signOut().catchError((_) {});
     }
   }
-
-  static String _callbackHtml({required bool success}) => '''
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Obsidian Body</title>
-<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#08080A;color:#F3F0EB;font-family:Segoe UI,Arial,sans-serif}
-.c{text-align:center}.t{font-size:28px;font-weight:800;letter-spacing:-.5px}.s{color:#A5A3B0;margin-top:8px}
-.l{width:64px;height:4px;margin:20px auto;border-radius:4px;background:linear-gradient(90deg,#C2360C,#FF5F1F,#FFA43A)}</style></head>
-<body><div class="c"><div class="t">OBSIDIAN BODY</div><div class="l"></div>
-<div class="s">${success ? 'Login concluído. Pode fechar esta aba e voltar ao app.' : 'Login não concluído. Volte ao app e tente novamente.'}</div></div></body></html>''';
 }
