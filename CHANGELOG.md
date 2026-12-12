@@ -3,6 +3,11 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.1] - 2026-12-12
+
+### Corrigido
+- Os treinos de exemplo do Modo Demonstração não são mais enviados para a sua conta no primeiro login: ao abrir com o backend ligado, os dados do demo são descartados.
+
 ## [1.2.0] - 2026-12-12
 
 ### Adicionado
