@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.2.2] - 2026-12-12
+
+### Adicionado
+- Login com Google ativado no Android e no Windows.
+- Site do app com política de privacidade e termos de uso: https://ryankksd.github.io/obsidian-body/
+
 ## [1.2.1] - 2026-12-12
 
 ### Corrigido
