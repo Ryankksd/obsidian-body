@@ -17,7 +17,8 @@ val releaseStoreFile = signingValue("storeFile", "ANDROID_KEYSTORE_PATH")
 
 android {
     namespace = "io.obsidianbody.obsidian_body"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications e androidx.core 1.19 exigem compilar contra a API 37.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
