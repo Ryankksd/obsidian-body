@@ -39,9 +39,9 @@ otp_length = 6
 # subject = "Redefinir senha — Obsidian Body"
 # content_path = "./supabase/templates/recovery.html"
 
-# Ative depois de criar as credenciais no Google Cloud (docs/SETUP.md, passo 4).
+# Credenciais do Google Cloud: docs/SETUP.md, passo 4. O secret é definido no painel.
 [auth.external.google]
-enabled = false
+enabled = true
 client_id = "env(GOOGLE_WEB_CLIENT_ID)"
 secret = "env(GOOGLE_WEB_CLIENT_SECRET)"
 skip_nonce_check = true
