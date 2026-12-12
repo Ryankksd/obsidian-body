@@ -29,3 +29,4 @@ Registro das decisões tomadas durante a construção (formato ADR resumido).
 | 23 | **Instalador Windows com Inno Setup** + zip portátil | Instalação por usuário (sem admin), atalhos e desinstalador; o zip atende quem não quer instalar. |
 | 24 | **Notificações**: timer de descanso agendado (dispara mesmo com app em segundo plano) e lembretes semanais | `flutter_local_notifications` nas duas plataformas. |
 | 25 | **Commits** com a identidade local `Ryan Martins <…@users.noreply.github.com>` | Não havia `git config` global; usado o e-mail noreply da conta GitHub autenticada para manter a autoria no seu nome sem expor e-mail pessoal. |
+| 26 | **`_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS`** no CMake do Windows | O plugin `local_auth_windows` 2.0.2 compila com `/await`, que o MSVC 14.5x (VS 2026 dos runners do GitHub) transformou em erro. Remover quando o plugin migrar para corrotinas C++20. |
