@@ -5,7 +5,7 @@
 // Variáveis (supabase secrets set ...):
 //   AI_PROVIDER         "gemini" | "anthropic"       (padrão: gemini)
 //   GEMINI_API_KEY      chave do Google AI Studio      (se provider = gemini)
-//   GEMINI_MODEL        padrão: gemini-2.5-flash
+//   GEMINI_MODEL        padrão: gemini-flash-latest (com descoberta automática se sumir)
 //   ANTHROPIC_API_KEY   chave da Anthropic             (se provider = anthropic)
 //   ANTHROPIC_MODEL     padrão: claude-sonnet-5-5
 //   VULKAN_DAILY_LIMIT  mensagens por usuário por dia  (padrão: 50)
@@ -79,25 +79,38 @@ async function streamGemini(
 ): Promise<void> {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY não configurada na Edge Function.");
-  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: messages.map((m) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }],
-        })),
-        generationConfig: { temperature: 0.8, maxOutputTokens: 4096 },
-      }),
-    },
-  );
+  const body = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: messages.map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    })),
+    generationConfig: { temperature: 0.8, maxOutputTokens: 4096 },
+  });
+  const call = (model: string) =>
+    fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`,
+      { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body },
+    );
+
+  // O Google aposenta modelos com o tempo. Usamos o apelido "flash-latest"
+  // (sempre o Flash atual) e, se um modelo sumir (404), descobrimos um Flash
+  // disponível pela lista de modelos da própria chave.
+  let model = Deno.env.get("GEMINI_MODEL") ?? cachedGeminiModel ?? "gemini-flash-latest";
+  let res = await call(model);
+  if (res.status === 404) {
+    await res.body?.cancel();
+    const fallback = await discoverGeminiModel(key);
+    if (fallback && fallback !== model) {
+      console.warn(`Modelo ${model} indisponível; usando ${fallback}.`);
+      model = fallback;
+      cachedGeminiModel = fallback;
+      res = await call(model);
+    }
+  }
   if (!res.ok || !res.body) {
     const text = await res.text().catch(() => "");
-    console.error("Gemini error", res.status, text);
+    console.error("Gemini error", model, res.status, text);
     throw new Error(`O provedor de IA respondeu com erro (${res.status}).`);
   }
   await readSse(res.body, (data) => {
@@ -109,6 +122,33 @@ async function streamGemini(
       // linha incompleta ou keep-alive
     }
   });
+}
+
+let cachedGeminiModel: string | undefined;
+
+/** Escolhe o melhor modelo "flash" de texto disponível para a chave. */
+async function discoverGeminiModel(key: string): Promise<string | undefined> {
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", {
+      headers: { "x-goog-api-key": key },
+    });
+    if (!res.ok) return undefined;
+    const data = await res.json();
+    const names: string[] = (data?.models ?? [])
+      .filter((m: { supportedGenerationMethods?: string[] }) =>
+        m.supportedGenerationMethods?.includes("generateContent")
+      )
+      .map((m: { name: string }) => m.name.replace(/^models\//, ""))
+      .filter((n: string) =>
+        n.includes("flash") && !/(image|tts|audio|live|thinking|exp|embedding|preview)/.test(n)
+      );
+    if (names.includes("gemini-flash-latest")) return "gemini-flash-latest";
+    const version = (n: string) => parseFloat(n.match(/gemini-(\d+(?:\.\d+)?)/)?.[1] ?? "0");
+    const lite = (n: string) => (n.includes("lite") ? 1 : 0);
+    return names.sort((a, b) => lite(a) - lite(b) || version(b) - version(a) || a.length - b.length)[0];
+  } catch (_) {
+    return undefined;
+  }
 }
 
 async function streamAnthropic(

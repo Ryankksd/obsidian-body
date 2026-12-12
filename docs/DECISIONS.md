@@ -18,7 +18,7 @@ Registro das decisões tomadas durante a construção (formato ADR resumido).
 | 12 | **Modo Demonstração** quando `SUPABASE_URL`/`SUPABASE_ANON_KEY` não são definidos | O app é utilizável e demonstrável sem backend; o release público é compilado assim se os secrets não existirem. |
 | 13 | **Configuração via `--dart-define` / `--dart-define-from-file=.env`** | Nenhuma chave no repositório; `.env.example` documentado. |
 | 14 | **Vulkan via Edge Function com SSE normalizado** (`{"delta"}`, `{"error"}`, `[DONE]`) | O app não depende do formato do provedor; trocar Gemini ↔ Claude é só variável de ambiente. Chave da IA nunca sai do servidor. |
-| 15 | **Gemini como provedor padrão** (`gemini-2.5-flash`), Claude opcional (`claude-sonnet-5-5`) | Gemini tem camada gratuita generosa para começar; Claude disponível para qualidade máxima. |
+| 15 | **Gemini como provedor padrão** (`gemini-flash-latest`), Claude opcional (`claude-sonnet-5-5`) | Gemini tem camada gratuita generosa para começar; Claude disponível para qualidade máxima. |
 | 16 | **Rate limit por usuário/dia** em tabela `ai_usage` com função `security definer` só para service role | Usuário não consegue zerar o próprio contador. |
 | 17 | **Fichas do Vulkan em bloco ```ficha``` com JSON** | Fácil de o modelo gerar, de validar e de esconder da conversa; casamento aproximado com a biblioteca. |
 | 18 | **Fórmulas**: 1RM = média de Epley e Brzycki até 10 reps, Epley acima; PR não é marcado na primeira vez que um exercício é feito; volume ignora aquecimento; músculos secundários contam meia série | Estimativas mais estáveis e menos "PRs falsos". |

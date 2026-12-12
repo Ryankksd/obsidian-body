@@ -55,7 +55,7 @@ sequenceDiagram
 
 - **System prompt:** [`supabase/functions/vulkan-chat/persona.ts`](../supabase/functions/vulkan-chat/persona.ts) (mantenha em sincronia com este documento).
 - **Chave da IA:** existe **somente** como secret da Edge Function. O app nunca a vê.
-- **Provedor configurável:** `AI_PROVIDER=gemini` (padrão, `GEMINI_MODEL`, padrão `gemini-2.5-flash`) ou `AI_PROVIDER=anthropic` (`ANTHROPIC_MODEL`, padrão `claude-sonnet-5-5`).
+- **Provedor configurável:** `AI_PROVIDER=gemini` (padrão, `GEMINI_MODEL`, padrão `gemini-flash-latest`) ou `AI_PROVIDER=anthropic` (`ANTHROPIC_MODEL`, padrão `claude-sonnet-5-5`).
 - **Rate limit:** `VULKAN_DAILY_LIMIT` mensagens por usuário/dia (padrão 50), contadas na tabela `ai_usage` via função `security definer` acessível apenas pela service role.
 - **Contexto do usuário:** só é enviado se o usuário permitir (olho na barra do Vulkan / Configurações). Inclui objetivo, unidade, frequência, sequência, PRs recentes, volume por músculo, exercícios estagnados e medidas — nunca fotos.
 - **Histórico:** conversas e mensagens ficam nas tabelas `vulkan_conversations`/`vulkan_messages`, sincronizadas e protegidas por RLS.

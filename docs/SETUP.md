@@ -87,7 +87,7 @@ supabase secrets set AI_PROVIDER=gemini GEMINI_API_KEY=sua-chave
 supabase secrets set AI_PROVIDER=anthropic ANTHROPIC_API_KEY=sua-chave
 
 # opcionais
-supabase secrets set VULKAN_DAILY_LIMIT=50 GEMINI_MODEL=gemini-2.5-flash ANTHROPIC_MODEL=claude-sonnet-5-5
+supabase secrets set VULKAN_DAILY_LIMIT=50 GEMINI_MODEL=gemini-flash-latest ANTHROPIC_MODEL=claude-sonnet-5-5
 
 supabase functions deploy vulkan-chat
 supabase functions deploy delete-account
