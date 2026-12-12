@@ -76,9 +76,9 @@ void main() {
     }
 
     await ask('faz meu trabalho de história');
-    expect(find.textContaining('não é da minha forja'), findsOneWidget);
+    expect(find.textContaining(RegExp('território|ficar devendo|minha praia')), findsOneWidget);
     await ask('oi');
-    expect(find.textContaining('Forja acesa'), findsOneWidget);
+    expect(find.textContaining(RegExp('Bora treinar|Em que posso|Qual é a boa')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

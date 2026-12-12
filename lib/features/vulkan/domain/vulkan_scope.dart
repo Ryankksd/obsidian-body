@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../../../core/utils/text_utils.dart';
 
 /// Classificação de uma mensagem enviada ao Vulkan.
@@ -123,13 +125,19 @@ abstract final class VulkanScope {
   }
 
   /// Resposta fixa (na voz do Vulkan) para pedidos fora do escopo.
-  static String refusal(String name) =>
-      'Isso não é da minha forja, $name. Eu sou treinador: só falo de **treino, academia, exercícios, '
-      'técnica, nutrição para treino e recuperação**. Trabalhos, textos, código, traduções e outros assuntos ficam de fora.\n\n'
-      'Me pergunte sobre sua ficha, suas cargas, como sair de uma estagnação ou quanto de proteína você precisa.';
+  static String refusal(String name, {math.Random? random}) => _pick(random, [
+        'Ih, $name, aí já foge do meu território. Eu só manjo de treino, academia, alimentação pra treinar e recuperação. Quer ajuda com alguma dessas?',
+        'Essa eu vou ficar devendo, $name. Meu negócio é treino: ficha, carga, execução, dieta pro treino. Manda uma dessas que eu te ajudo!',
+        'Não é minha praia, $name. Eu sou só o seu treinador mesmo. Se quiser falar de treino, alimentação ou recuperação, tô aqui.',
+      ]);
 
   /// Resposta curta para cumprimentos.
-  static String greetingReply(String name) =>
-      'Forja acesa, $name. 🔥 Estou aqui para o seu treino: posso montar uma ficha, analisar sua evolução, '
-      'ajustar cargas ou tirar dúvidas de execução e nutrição. O que vamos trabalhar hoje?';
+  static String greetingReply(String name, {math.Random? random}) => _pick(random, [
+        'E aí, $name! Bora treinar? Me conta o que você quer hoje: montar uma ficha, ajustar carga ou tirar alguma dúvida.',
+        'Fala, $name! Tudo certo? Em que posso te ajudar no treino hoje?',
+        'Opa, $name! Tô por aqui. Qual é a boa do treino hoje?',
+      ]);
+
+  static String _pick(math.Random? random, List<String> options) =>
+      options[(random ?? math.Random()).nextInt(options.length)];
 }

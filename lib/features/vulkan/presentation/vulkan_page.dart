@@ -27,7 +27,7 @@ const kVulkanSuggestions = [
   'Estou estagnado no agachamento. E agora?',
 ];
 
-/// Aba exclusiva do Vulkan, o espírito do vulcão.
+/// Aba exclusiva do Vulkan, o mascote de obsidiana que treina você.
 class VulkanPage extends ConsumerWidget {
   const VulkanPage({super.key});
 
@@ -191,7 +191,7 @@ class _ChatViewState extends ConsumerState<_ChatView> {
                   children: [
                     Text('VULKAN', style: t.headlineSmall?.copyWith(letterSpacing: 3, fontWeight: FontWeight.w800)),
                     Text(
-                      chat.streaming ? 'Forjando a resposta…' : 'O espírito do vulcão · seu treinador',
+                      chat.streaming ? 'Digitando…' : 'Seu treinador de obsidiana',
                       style: t.bodySmall?.copyWith(color: chat.streaming ? AppColors.ember : null),
                     ),
                   ],
@@ -331,13 +331,13 @@ class _Welcome extends StatelessWidget {
           child: Column(
             children: [
               const SizedBox(height: 12),
-              const VulkanAvatar(size: 110, thinking: true),
+              const VulkanAvatar(size: 170),
               const SizedBox(height: 22),
-              Text(name.isEmpty ? 'O fogo está aceso.' : '$name. O fogo está aceso.', style: t.headlineMedium, textAlign: TextAlign.center),
+              Text(name.isEmpty ? 'E aí! Eu sou o Vulkan.' : 'E aí, $name! Eu sou o Vulkan.', style: t.headlineMedium, textAlign: TextAlign.center),
               const SizedBox(height: 10),
               Text(
-                'Sou o Vulkan. Monto sua ficha, leio seus números e te digo a verdade sobre o treino. '
-                'Pedra bruta não vira obsidiana sem calor.',
+                'Nasci do fogo de um vulcão e virei obsidiana. Hoje sou o seu treinador: '
+                'monto sua ficha, acompanho sua evolução e tiro suas dúvidas de treino e alimentação.',
                 style: t.bodyLarge?.copyWith(color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
               ),

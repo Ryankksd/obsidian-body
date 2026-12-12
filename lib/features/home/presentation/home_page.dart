@@ -136,7 +136,7 @@ class HomePage extends ConsumerWidget {
       onTap: () => context.go(Routes.vulkan),
       child: Row(
         children: [
-          const VulkanAvatar(size: 52, thinking: true),
+          const VulkanAvatar(size: 56),
           const SizedBox(width: 14),
           Expanded(
             child: Column(

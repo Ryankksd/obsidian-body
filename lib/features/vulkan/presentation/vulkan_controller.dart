@@ -130,7 +130,7 @@ class VulkanChatController extends Notifier<VulkanChatState> {
           state = state.copyWith(streamingText: buffer.toString());
         },
         onError: (Object e) {
-          state = state.copyWith(error: e is VulkanException ? e.message : 'O vulcão engasgou. Tente de novo.');
+          state = state.copyWith(error: e is VulkanException ? e.message : 'O Vulkan se enrolou. Tente de novo.');
           if (!completer.isCompleted) completer.complete();
         },
         onDone: () {
@@ -142,7 +142,7 @@ class VulkanChatController extends Notifier<VulkanChatState> {
     } on VulkanException catch (e) {
       state = state.copyWith(error: e.message);
     } catch (_) {
-      state = state.copyWith(error: 'O vulcão engasgou. Tente de novo.');
+      state = state.copyWith(error: 'O Vulkan se enrolou. Tente de novo.');
     }
 
     final reply = buffer.toString().trim();

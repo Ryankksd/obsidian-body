@@ -55,7 +55,7 @@ class EdgeVulkanClient implements VulkanClient {
     try {
       response = await _http.send(request).timeout(const Duration(seconds: 30));
     } on TimeoutException {
-      throw const VulkanException('O vulcão demorou demais para responder. Tente de novo.');
+      throw const VulkanException('O Vulkan demorou demais para responder. Tente de novo.');
     } catch (_) {
       throw const VulkanException('Sem conexão. O Vulkan precisa de internet para responder.');
     }
