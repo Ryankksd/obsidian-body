@@ -59,6 +59,12 @@ class HomePage extends ConsumerWidget {
     final hero = ObsidianCard(
       glow: true,
       padding: const EdgeInsets.all(22),
+      gradient: const LinearGradient(
+        colors: [Color(0xFF3B1408), Color(0xFF1C0F12), Color(0xFF110E16)],
+        stops: [0, 0.5, 1],
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+      ),
       child: Row(
         children: [
           Expanded(
@@ -97,7 +103,8 @@ class HomePage extends ConsumerWidget {
               ],
             ),
           ),
-          if (desktop) ...[const SizedBox(width: 24), const ObsidianLogo(size: 130)],
+          const SizedBox(width: 8),
+          VulkanAvatar(size: desktop ? 150 : 104, backdrop: false),
         ],
       ),
     );
@@ -105,10 +112,10 @@ class HomePage extends ConsumerWidget {
     final kpis = ResponsiveGrid(
       columns: Responsive.columns(context, mobile: 2, tablet: 4, desktop: 4),
       children: [
-        StatTile(label: 'Sequência', value: '${stats.weeklyStreak} sem', icon: Icons.local_fire_department, accent: stats.weeklyStreak > 0),
-        StatTile(label: 'Esta semana', value: '${stats.workoutsThisWeek} treinos', icon: Icons.calendar_today_outlined),
-        StatTile(label: 'Volume semanal', value: stats.weeks.isEmpty ? '—' : Fmt.tonnage(stats.weeks.last.volume, unit), icon: Icons.stacked_bar_chart),
-        StatTile(label: 'Recordes', value: '${stats.prEvents.length}', icon: Icons.emoji_events_outlined),
+        StatTile(label: 'Sequência', value: '${stats.weeklyStreak} sem', icon: Icons.local_fire_department, color: AppColors.lava),
+        StatTile(label: 'Esta semana', value: '${stats.workoutsThisWeek} treinos', icon: Icons.calendar_today_outlined, color: AppColors.sheen),
+        StatTile(label: 'Volume semanal', value: stats.weeks.isEmpty ? '—' : Fmt.tonnage(stats.weeks.last.volume, unit), icon: Icons.stacked_bar_chart, color: AppColors.info),
+        StatTile(label: 'Recordes', value: '${stats.prEvents.length}', icon: Icons.emoji_events_outlined, color: AppColors.warning),
       ],
     );
 
@@ -134,26 +141,52 @@ class HomePage extends ConsumerWidget {
 
     final vulkanCard = ObsidianCard(
       onTap: () => context.go(Routes.vulkan),
+      tint: AppColors.sheen,
+      padding: const EdgeInsets.fromLTRB(12, 14, 16, 14),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const VulkanAvatar(size: 56),
-          const SizedBox(width: 14),
+          const VulkanAvatar(size: 78, backdrop: false),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Vulkan', style: t.titleLarge),
-                const SizedBox(height: 4),
-                Text(
-                  _vulkanLine(stats, name),
-                  style: t.bodySmall?.copyWith(color: AppColors.textPrimary),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text('Vulkan', style: t.titleMedium),
+                    const Pill('seu treinador', color: AppColors.ember),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // Balão de fala
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF221F2B),
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(14),
+                      bottomLeft: Radius.circular(14),
+                      bottomRight: Radius.circular(14),
+                      topLeft: Radius.circular(4),
+                    ),
+                    border: Border.all(color: const Color(0xFF34303F)),
+                  ),
+                  child: Text(
+                    _vulkanLine(stats, name),
+                    style: t.bodySmall?.copyWith(color: AppColors.textPrimary, height: 1.4),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right, color: AppColors.textSecondary),
         ],
       ),
     );
@@ -219,7 +252,23 @@ class HomePage extends ConsumerWidget {
                       children: [
                         Text(Fmt.full(DateTime.now()).toUpperCase(), style: t.labelSmall),
                         const SizedBox(height: 4),
-                        Text('${greeting(DateTime.now())}${name.isEmpty ? '' : ', $name'}', style: desktop ? t.displaySmall : t.headlineMedium),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: '${greeting(DateTime.now())}${name.isEmpty ? '' : ', '}'),
+                              if (name.isNotEmpty)
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.baseline,
+                                  baseline: TextBaseline.alphabetic,
+                                  child: ShaderMask(
+                                    shaderCallback: (r) => AppColors.lavaGradient.createShader(r),
+                                    child: Text(name, style: (desktop ? t.displaySmall : t.headlineMedium)?.copyWith(color: Colors.white)),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          style: desktop ? t.displaySmall : t.headlineMedium,
+                        ),
                       ],
                     ),
                   ),
@@ -258,13 +307,13 @@ class HomePage extends ConsumerWidget {
 
   static String _vulkanLine(ProgressStats s, String name) {
     final who = name.isEmpty ? '' : '$name, ';
-    if (s.totalWorkouts == 0) return '${who}a forja está fria. Primeiro treino hoje?';
-    if (s.workoutsThisWeek == 0) return '${who}nenhum treino nesta semana ainda. Magma parado vira pedra-pomes.';
+    if (s.totalWorkouts == 0) return 'E aí, ${name.isEmpty ? 'atleta' : name}! Bora fazer o primeiro treino hoje? Te ajudo a montar a ficha.';
+    if (s.workoutsThisWeek == 0) return '${who}ainda não rolou treino essa semana. Que tal hoje? Nem que seja um rapidinho.';
     if (s.prEvents.isNotEmpty && DateTime.now().difference(s.prEvents.first.date).inDays < 7) {
-      return '${who}recorde novo nesta semana. Reconheço: isso foi conquistado.';
+      return '${who}recorde novo essa semana! Mandou muito bem, continua assim. 💪';
     }
-    if (s.weeklyStreak >= 4) return '$who${s.weeklyStreak} semanas seguidas. Pressão constante — é assim que se forja obsidiana.';
-    return '${who}pedra bruta não vira obsidiana sem calor. Vamos ao próximo treino.';
+    if (s.weeklyStreak >= 4) return '$who${s.weeklyStreak} semanas seguidas treinando. Essa constância é o que dá resultado!';
+    return '${who}tô aqui se precisar de ajuda com carga, técnica ou dieta. Bora pro próximo treino?';
   }
 }
 

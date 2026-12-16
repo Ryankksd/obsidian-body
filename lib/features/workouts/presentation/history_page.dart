@@ -63,7 +63,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: StatTile(label: 'Dias seguidos', value: '${stats?.dailyStreak ?? 0}', caption: 'sequência diária', icon: Icons.bolt),
+              child: StatTile(label: 'Dias seguidos', value: '${stats?.dailyStreak ?? 0}', caption: 'sequência diária', icon: Icons.bolt, color: AppColors.warning),
             ),
           ],
         );

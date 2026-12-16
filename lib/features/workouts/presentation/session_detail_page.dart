@@ -69,8 +69,8 @@ class SessionDetailPage extends ConsumerWidget {
                   ResponsiveGrid(
                     columns: Responsive.columns(context, mobile: 3, tablet: 3, desktop: 3),
                     children: [
-                      StatTile(label: 'Duração', value: Fmt.durationHuman(v.duration), icon: Icons.timer_outlined),
-                      StatTile(label: 'Séries', value: '${v.doneSets}', icon: Icons.format_list_numbered),
+                      StatTile(label: 'Duração', value: Fmt.durationHuman(v.duration), icon: Icons.timer_outlined, color: AppColors.sheen),
+                      StatTile(label: 'Séries', value: '${v.doneSets}', icon: Icons.format_list_numbered, color: AppColors.info),
                       StatTile(label: 'Volume', value: Fmt.tonnage(v.volume, unit), icon: Icons.stacked_bar_chart, accent: true),
                     ],
                   ),

@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../services/haptics.dart';
 import '../theme/app_colors.dart';
 
-/// Card com superfície de obsidiana polida: gradiente sutil e reflexo frio
-/// na borda superior.
+/// Card de vidro de obsidiana: superfície translúcida, borda em gradiente
+/// (reflexo violeta em cima, calor de lava embaixo) e, opcionalmente, um
+/// brilho colorido no canto ([tint]) ou um fundo próprio ([gradient]).
 class ObsidianCard extends StatelessWidget {
   const ObsidianCard({
     super.key,
@@ -13,6 +14,8 @@ class ObsidianCard extends StatelessWidget {
     this.onTap,
     this.glow = false,
     this.margin,
+    this.tint,
+    this.gradient,
   });
 
   final Widget child;
@@ -20,55 +23,90 @@ class ObsidianCard extends StatelessWidget {
   final VoidCallback? onTap;
   final bool glow;
   final EdgeInsetsGeometry? margin;
+  final Color? tint;
+  final Gradient? gradient;
+
+  static const _radius = 22.0;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final radius = BorderRadius.circular(20);
+    final outer = BorderRadius.circular(_radius);
+    final inner = BorderRadius.circular(_radius - 1);
+    final accent = tint ?? (glow ? AppColors.lava : null);
+
+    final border = dark
+        ? LinearGradient(
+            colors: [
+              (accent ?? const Color(0xFFB7A6E8)).withValues(alpha: glow ? 0.75 : 0.32),
+              const Color(0xFF2A2833).withValues(alpha: 0.6),
+              (glow ? AppColors.lava : const Color(0xFF2A2833)).withValues(alpha: glow ? 0.6 : 0.6),
+            ],
+            stops: const [0, 0.5, 1],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+        : const LinearGradient(colors: [Color(0xFFE2DED8), Color(0xFFE2DED8)]);
+
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: dark ? AppColors.obsidianSurface : null,
-        color: dark ? null : Colors.white,
-        border: Border.all(
-          color: glow
-              ? AppColors.lava.withValues(alpha: 0.55)
-              : (dark ? const Color(0xFF2A2833) : const Color(0xFFE2DED8)),
-        ),
+        borderRadius: outer,
+        gradient: border,
         boxShadow: [
-          if (glow) BoxShadow(color: AppColors.lava.withValues(alpha: 0.22), blurRadius: 28, spreadRadius: -6),
-          if (dark) const BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 8)),
+          if (glow || tint != null)
+            BoxShadow(color: (accent ?? AppColors.lava).withValues(alpha: glow ? 0.25 : 0.1), blurRadius: 30, spreadRadius: -8),
+          if (dark) const BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 6)),
         ],
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap == null
-              ? null
-              : () {
-                  Haptics.tap();
-                  onTap!();
-                },
-          child: Stack(
-            children: [
-              if (dark)
-                Positioned(
-                  top: 0,
-                  left: 24,
-                  right: 24,
-                  child: Container(
-                    height: 1,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.transparent, AppColors.sheen.withValues(alpha: 0.45), Colors.transparent],
+      padding: const EdgeInsets.all(1),
+      child: ClipRRect(
+        borderRadius: inner,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: gradient ??
+                (dark
+                    ? const LinearGradient(
+                        colors: [Color(0xE61E1C27), Color(0xE6131217), Color(0xF00D0D11)],
+                        stops: [0, 0.55, 1],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      )
+                    : null),
+            color: dark || gradient != null ? null : Colors.white,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap == null
+                  ? null
+                  : () {
+                      Haptics.tap();
+                      onTap!();
+                    },
+              child: Stack(
+                children: [
+                  if (dark && accent != null)
+                    Positioned(
+                      top: -60,
+                      left: -40,
+                      child: IgnorePointer(
+                        child: Container(
+                          width: 180,
+                          height: 180,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [accent.withValues(alpha: glow ? 0.22 : 0.16), accent.withValues(alpha: 0)],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              Padding(padding: padding, child: child),
-            ],
+                  Padding(padding: padding, child: child),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -167,7 +205,7 @@ class _LavaButtonState extends State<LavaButton> {
                   ),
                 ],
               ),
-              child: Center(child: content),
+              child: Center(widthFactor: widget.expand ? null : 1, child: content),
             ),
           ),
         ),
@@ -333,22 +371,33 @@ class _LoadingStateState extends State<LoadingState> with SingleTickerProviderSt
       );
 }
 
-/// Bloco de estatística compacto.
+/// Bloco de estatística compacto, com cor própria ([color]).
 class StatTile extends StatelessWidget {
-  const StatTile({super.key, required this.label, required this.value, this.icon, this.accent = false, this.caption});
+  const StatTile({
+    super.key,
+    required this.label,
+    required this.value,
+    this.icon,
+    this.accent = false,
+    this.caption,
+    this.color,
+  });
 
   final String label;
   final String value;
   final String? caption;
   final IconData? icon;
   final bool accent;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final c = color ?? (accent ? AppColors.lava : AppColors.textSecondary);
     return ObsidianCard(
       padding: const EdgeInsets.all(16),
       glow: accent,
+      tint: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -356,13 +405,22 @@ class StatTile extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: accent ? AppColors.lava : AppColors.textSecondary),
-                const SizedBox(width: 6),
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: c.withValues(alpha: 0.16),
+                    border: Border.all(color: c.withValues(alpha: 0.35)),
+                  ),
+                  child: Icon(icon, size: 16, color: c),
+                ),
+                const SizedBox(width: 10),
               ],
               Expanded(child: Text(label.toUpperCase(), style: t.labelSmall, overflow: TextOverflow.ellipsis)),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,

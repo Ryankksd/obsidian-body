@@ -7,6 +7,7 @@ import '../../features/auth/presentation/auth_controller.dart';
 import '../../features/workouts/presentation/session_providers.dart';
 import '../router/app_router.dart';
 import '../theme/app_colors.dart';
+import 'ambient_background.dart';
 import 'obsidian_logo.dart';
 import 'responsive.dart';
 
@@ -33,13 +34,7 @@ const _items = [
   _NavItem(Routes.settings, 'Configurações', Icons.settings_outlined, Icons.settings),
 ];
 
-const _mobileTabs = [
-  Routes.home,
-  Routes.workouts,
-  Routes.progress,
-  Routes.vulkan,
-  Routes.more,
-];
+const _mobileTabs = [Routes.home, Routes.workouts, Routes.progress, Routes.vulkan, Routes.more];
 
 /// Estrutura principal: barra inferior no celular, sidebar no desktop.
 class AppShell extends ConsumerWidget {
@@ -77,13 +72,16 @@ class AppShell extends ConsumerWidget {
         bindings: shortcuts,
         child: Focus(
           autofocus: true,
-          child: Scaffold(
-            body: Row(
-              children: [
-                _Sidebar(isSelected: _isSelected),
-                const VerticalDivider(width: 1),
-                Expanded(child: body),
-              ],
+          child: AmbientBackground(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Row(
+                children: [
+                  _Sidebar(isSelected: _isSelected),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: body),
+                ],
+              ),
             ),
           ),
         ),
@@ -92,23 +90,91 @@ class AppShell extends ConsumerWidget {
 
     final tabIndex = _mobileTabs.indexWhere(_isSelected);
     final moreSelected = tabIndex < 0 && !_isSelected(Routes.home);
-    return Scaffold(
-      body: SafeArea(bottom: false, child: body),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tabIndex >= 0 ? tabIndex : (moreSelected ? 4 : 0),
-        onDestinationSelected: (i) => context.go(_mobileTabs[i]),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Início'),
-          NavigationDestination(icon: Icon(Icons.fitness_center_outlined), selectedIcon: Icon(Icons.fitness_center), label: 'Treinos'),
-          NavigationDestination(icon: Icon(Icons.insights_outlined), selectedIcon: Icon(Icons.insights), label: 'Progresso'),
-          NavigationDestination(
-            icon: Icon(Icons.local_fire_department_outlined),
-            selectedIcon: Icon(Icons.local_fire_department),
-            label: 'Vulkan',
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AmbientBackground(
+      child: Scaffold(
+        backgroundColor: dark ? Colors.transparent : null,
+        body: SafeArea(bottom: false, child: body),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.sheen.withValues(alpha: 0.4),
+                    const Color(0xFF2A2833),
+                    AppColors.lava.withValues(alpha: 0.45),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 8))],
+              ),
+              padding: const EdgeInsets.all(1),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(27),
+                child: _MobileNav(
+                  selectedIndex: tabIndex >= 0 ? tabIndex : (moreSelected ? 4 : 0),
+                  onDestinationSelected: (i) => context.go(_mobileTabs[i]),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Início',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.fitness_center_outlined),
+                      selectedIcon: Icon(Icons.fitness_center),
+                      label: 'Treinos',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.insights_outlined),
+                      selectedIcon: Icon(Icons.insights),
+                      label: 'Progresso',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.local_fire_department_outlined),
+                      selectedIcon: Icon(Icons.local_fire_department),
+                      label: 'Vulkan',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.grid_view_outlined),
+                      selectedIcon: Icon(Icons.grid_view_rounded),
+                      label: 'Mais',
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'Mais'),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+/// Barra de navegação do celular, flutuante e de vidro.
+class _MobileNav extends StatelessWidget {
+  const _MobileNav({required this.selectedIndex, required this.onDestinationSelected, required this.destinations});
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+  final List<Widget> destinations;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return NavigationBar(
+      height: 66,
+      backgroundColor: dark ? const Color(0xF2121117) : Colors.white,
+      indicatorColor: AppColors.lava.withValues(alpha: 0.2),
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onDestinationSelected,
+      destinations: destinations,
     );
   }
 }
@@ -123,7 +189,7 @@ class _Sidebar extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     return Container(
       width: 248,
-      color: Theme.of(context).brightness == Brightness.dark ? AppColors.obsidian1 : Colors.white,
+      color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC0F0E13) : Colors.white,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +207,10 @@ class _Sidebar extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('OBSIDIAN', style: t.titleLarge?.copyWith(letterSpacing: 3, fontWeight: FontWeight.w800)),
+                          Text(
+                            'OBSIDIAN',
+                            style: t.titleLarge?.copyWith(letterSpacing: 3, fontWeight: FontWeight.w800),
+                          ),
                           Text('B O D Y', style: t.labelSmall?.copyWith(color: AppColors.ember, letterSpacing: 4)),
                         ],
                       ),
@@ -182,7 +251,11 @@ class _Sidebar extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(user.name, style: t.titleSmall, overflow: TextOverflow.ellipsis),
-                          Text(user.isDemo ? 'Modo Demonstração' : user.email, style: t.bodySmall, overflow: TextOverflow.ellipsis),
+                          Text(
+                            user.isDemo ? 'Modo Demonstração' : user.email,
+                            style: t.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
                     ),
@@ -229,7 +302,9 @@ class _SidebarTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: selected ? AppColors.lava : Colors.transparent,
                       borderRadius: BorderRadius.circular(2),
-                      boxShadow: selected ? [BoxShadow(color: AppColors.lava.withValues(alpha: 0.6), blurRadius: 8)] : null,
+                      boxShadow: selected
+                          ? [BoxShadow(color: AppColors.lava.withValues(alpha: 0.6), blurRadius: 8)]
+                          : null,
                     ),
                   ),
                   Icon(selected ? item.selectedIcon : item.icon, size: 20, color: color),

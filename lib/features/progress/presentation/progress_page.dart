@@ -55,10 +55,10 @@ class _ProgressBody extends ConsumerWidget {
     final kpis = ResponsiveGrid(
       columns: Responsive.columns(context, mobile: 2, tablet: 4, desktop: 4),
       children: [
-        StatTile(label: 'Treinos', value: '${stats.totalWorkouts}', icon: Icons.fitness_center, caption: '${stats.workoutsThisWeek} nesta semana'),
+        StatTile(label: 'Treinos', value: '${stats.totalWorkouts}', icon: Icons.fitness_center, color: AppColors.sheen, caption: '${stats.workoutsThisWeek} nesta semana'),
         StatTile(label: 'Sequência', value: '${stats.weeklyStreak} sem', icon: Icons.local_fire_department, accent: stats.weeklyStreak >= 2, caption: 'semanas seguidas'),
-        StatTile(label: 'Recordes', value: '${stats.prEvents.length}', icon: Icons.emoji_events_outlined, caption: 'PRs detectados'),
-        StatTile(label: 'Volume total', value: Fmt.tonnage(stats.totalVolume, unit), icon: Icons.stacked_bar_chart, caption: '${stats.totalSets} séries'),
+        StatTile(label: 'Recordes', value: '${stats.prEvents.length}', icon: Icons.emoji_events_outlined, color: AppColors.warning, caption: 'PRs detectados'),
+        StatTile(label: 'Volume total', value: Fmt.tonnage(stats.totalVolume, unit), icon: Icons.stacked_bar_chart, color: AppColors.info, caption: '${stats.totalSets} séries'),
       ],
     );
 

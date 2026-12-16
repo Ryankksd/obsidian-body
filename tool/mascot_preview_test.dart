@@ -13,7 +13,7 @@ void main() {
     final canvas = ui.Canvas(recorder);
     canvas.drawRect(const ui.Rect.fromLTWH(0, 0, 1400, 760), ui.Paint()..color = const ui.Color(0xFF0B0A0F));
     // Linha 1: grande, idle em fases diferentes + piscando + pensando
-    final big = [(0.0, false), (0.25, false), (0.465, false), (0.1, true), (0.6, true)];
+    final big = [(0.0, false), (0.45, false), (0.315, false), (0.1, true), (0.6, true)];
     for (var i = 0; i < big.length; i++) {
       canvas.save();
       canvas.translate(20.0 + i * 275, 20);

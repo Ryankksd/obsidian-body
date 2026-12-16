@@ -166,9 +166,9 @@ class _ExerciseDetailPageState extends ConsumerState<ExerciseDetailPage> {
                     columns: Responsive.columns(context, mobile: 2, tablet: 4, desktop: 4),
                     children: [
                       StatTile(label: '1RM estimado', value: best == null ? '—' : Fmt.weight(best.maxOneRepMax, unit), icon: Icons.local_fire_department, accent: true),
-                      StatTile(label: 'Carga máxima', value: best == null ? '—' : Fmt.weight(best.maxWeight, unit), icon: Icons.fitness_center),
-                      StatTile(label: 'Melhor série', value: best == null ? '—' : Fmt.tonnage(best.maxSetVolume, unit), icon: Icons.stacked_bar_chart),
-                      StatTile(label: 'Sessões', value: '${series.value?.length ?? 0}', icon: Icons.event_repeat),
+                      StatTile(label: 'Carga máxima', value: best == null ? '—' : Fmt.weight(best.maxWeight, unit), icon: Icons.fitness_center, color: AppColors.sheen),
+                      StatTile(label: 'Melhor série', value: best == null ? '—' : Fmt.tonnage(best.maxSetVolume, unit), icon: Icons.stacked_bar_chart, color: AppColors.info),
+                      StatTile(label: 'Sessões', value: '${series.value?.length ?? 0}', icon: Icons.event_repeat, color: AppColors.success),
                     ],
                   ),
                   const SizedBox(height: 16),

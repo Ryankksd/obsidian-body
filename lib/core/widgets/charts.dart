@@ -175,7 +175,7 @@ class LavaBarChart extends StatelessWidget {
                     gradient: highlightLast && i == values.length - 1
                         ? AppColors.lavaGradient
                         : const LinearGradient(
-                            colors: [Color(0xFF2B2836), Color(0xFF4A4458)],
+                            colors: [Color(0xFF3A2F5E), Color(0xFF8B7FD1)],
                             begin: Alignment.bottomCenter,
                             end: Alignment.topCenter,
                           ),
