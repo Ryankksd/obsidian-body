@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.4.0] - 2026-12-16
+
+### Alterado
+- **Visual renovado:** fundo com brilhos de lava e violeta, cards de vidro com borda em gradiente, estatísticas com cores próprias, gráficos coloridos, barra de navegação flutuante no celular e saudação com o seu nome em destaque.
+- **Novo Vulkan:** mascote com chifrinhos de cristal, cabelo de fogo, faixa de suor e munhequeiras de atleta, olhos com pupilas que olham em volta e sorriso com brilho de lava. Ele aparece no card do próximo treino e fala com você num balão na tela Início.
+
+### Corrigido
+- O botão "Iniciar treino" não estica mais na largura toda no Windows.
+
 ## [1.3.0] - 2026-12-12
 
 ### Adicionado
