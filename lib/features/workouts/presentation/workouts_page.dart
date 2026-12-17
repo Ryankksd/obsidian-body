@@ -56,8 +56,14 @@ class WorkoutsPage extends ConsumerWidget {
             children: [
               PageHeader(
                 title: 'Treinos',
-                subtitle: 'Escolha uma ficha e toque em Iniciar treino',
+                subtitle: 'Suas fichas de treino',
                 actions: [
+                  IconButton.filledTonal(
+                    tooltip: 'Fichas prontas',
+                    onPressed: () => showStarterPlansSheet(context),
+                    icon: const Icon(Icons.auto_awesome_motion_outlined),
+                  ),
+                  const SizedBox(width: 8),
                   IconButton.filledTonal(
                     tooltip: 'Nova ficha',
                     onPressed: () => _newRoutine(context, ref),
@@ -177,7 +183,6 @@ class WorkoutsPage extends ConsumerWidget {
                           ),
                         const SizedBox(height: 28),
                       ],
-                      const StarterPlansSection(),
                     ],
                   );
                 },

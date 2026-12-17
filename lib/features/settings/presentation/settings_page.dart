@@ -16,6 +16,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../auth/presentation/lock_page.dart';
 import '../../workouts/domain/training_models.dart';
 import '../../workouts/presentation/workouts_page.dart';
+import '../../home/presentation/app_tour.dart';
 import '../data/app_settings.dart';
 import '../data/data_portability.dart';
 import '../data/profile_repository.dart';
@@ -243,6 +244,19 @@ class SettingsPage extends ConsumerWidget {
                         },
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // ------------------------------------------------ Ajuda
+                const SectionHeader('Ajuda'),
+                ObsidianCard(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: ListTile(
+                    leading: const Icon(Icons.school_outlined),
+                    title: const Text('Como usar o app'),
+                    subtitle: const Text('Um tour rápido de 1 minuto com o Vulkan'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => showAppTour(context),
                   ),
                 ),
                 const SizedBox(height: 20),

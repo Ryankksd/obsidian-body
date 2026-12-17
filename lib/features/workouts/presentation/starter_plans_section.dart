@@ -129,16 +129,33 @@ Future<void> showStarterPlanPreview(BuildContext context, WidgetRef ref, Starter
             label: const Text('Usar esta ficha'),
             onPressed: () async {
               Navigator.of(ctx).pop();
-              await ref.read(routineRepositoryProvider).savePlan(plan.plan, byAi: false);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('"${plan.plan.name}" adicionada. Toque em Iniciar treino quando for treinar.')),
-              );
-              context.go(Routes.workouts);
+              final messenger = ScaffoldMessenger.of(context);
+              final router = GoRouter.of(context);
+              final repo = ref.read(routineRepositoryProvider);
+              // Aberta pela folha de fichas prontas: fecha a folha também.
+              if (ModalRoute.of(context) is ModalBottomSheetRoute) Navigator.of(context).pop();
+              await repo.savePlan(plan.plan, byAi: false);
+              messenger.showSnackBar(SnackBar(content: Text('"${plan.plan.name}" adicionada às suas fichas.')));
+              router.go(Routes.workouts);
             },
           ),
         ],
       );
     },
+  );
+}
+
+/// Abre as fichas prontas sob demanda (botão no topo de Treinos).
+Future<void> showStarterPlansSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: SingleChildScrollView(child: const StarterPlansSection()),
+      ),
+    ),
   );
 }

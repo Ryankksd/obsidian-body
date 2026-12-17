@@ -102,16 +102,17 @@ Future<AppHarness> pumpApp(
   bool demo = true,
   AuthRepository? auth,
   TestScreen screen = TestScreen.phone,
+  Map<String, Object> prefs = const {'tour_offered': true},
 }) async {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   tester.view.physicalSize = screen.size * 2;
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(prefs);
   await initializeDateFormatting('pt_BR');
   Intl.defaultLocale = 'pt_BR';
-  final prefs = await SharedPreferences.getInstance();
+  final sharedPrefs = await SharedPreferences.getInstance();
   final db = AppDatabase.forTesting(NativeDatabase.memory());
   final repo = auth ?? (demo ? DemoAuthRepository() : FakeAuthRepository());
   if (demo) await tester.runAsync(() => DemoSeed.run(db));
@@ -120,7 +121,7 @@ Future<AppHarness> pumpApp(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
         authRepositoryProvider.overrideWithValue(repo),
         supabaseClientProvider.overrideWithValue(null),
       ],

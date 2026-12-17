@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/services/haptics.dart';
 import '../../../core/theme/app_colors.dart';
@@ -248,7 +247,6 @@ class _SessionBodyState extends ConsumerState<_SessionBody> {
                             message: 'Adicione o primeiro exercício para começar a registrar.',
                             compact: true,
                           ),
-                        if (view.blocks.isNotEmpty && view.doneSets == 0) const _SessionTip(),
                         for (final block in view.blocks) ...[
                           _ExerciseBlockCard(sessionId: view.session.id, block: block),
                           const SizedBox(height: 14),
@@ -611,63 +609,3 @@ class _SetRow extends ConsumerWidget {
   }
 }
 
-
-/// Dica rápida para quem nunca registrou um treino.
-class _SessionTip extends ConsumerStatefulWidget {
-  const _SessionTip();
-
-  @override
-  ConsumerState<_SessionTip> createState() => _SessionTipState();
-}
-
-class _SessionTipState extends ConsumerState<_SessionTip> {
-  static const _key = 'session_tip_hidden';
-  late bool _hidden = ref.read(sharedPreferencesProvider).getBool(_key) ?? false;
-
-  @override
-  Widget build(BuildContext context) {
-    if (_hidden) return const SizedBox.shrink();
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: ObsidianCard(
-        tint: AppColors.info,
-        padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Icon(Icons.lightbulb_outline, color: AppColors.info, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Como funciona', style: t.titleSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    '1. Faça a série no aparelho.\n'
-                    '2. Coloque o peso (kg) e quantas repetições conseguiu.\n'
-                    '3. Toque no ✓. O descanso começa sozinho.\n'
-                    'No fim, toque em Finalizar.',
-                    style: t.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: 'Entendi',
-              icon: const Icon(Icons.close, size: 18),
-              onPressed: () {
-                setState(() => _hidden = true);
-                ref.read(sharedPreferencesProvider).setBool(_key, true);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}

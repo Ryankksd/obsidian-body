@@ -20,16 +20,22 @@ class ObsidianLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-        dimension: size,
-        child: CustomPaint(painter: ObsidianLogoPainter(glow: glow, background: background)),
-      );
+    dimension: size,
+    child: CustomPaint(
+      painter: ObsidianLogoPainter(glow: glow, background: background),
+    ),
+  );
 }
 
 class ObsidianLogoPainter extends CustomPainter {
-  ObsidianLogoPainter({this.glow = 1, this.background = false});
+  ObsidianLogoPainter({this.glow = 1, this.background = false, this.vivid = false});
 
   final double glow;
   final bool background;
+
+  /// Versão mais clara e brilhante, para o ícone do app (barra de tarefas,
+  /// tela inicial do celular), onde a versão escura some.
+  final bool vivid;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -42,14 +48,24 @@ class ObsidianLogoPainter extends CustomPainter {
       canvas.drawRRect(
         bg,
         Paint()
-          ..shader = const RadialGradient(
-            colors: [Color(0xFF1D1B26), AppColors.obsidian0],
-            center: Alignment(-0.3, -0.4),
-            radius: 1.1,
-          ).createShader(Offset.zero & Size.square(s)),
+          ..shader =
+              (vivid
+                      ? const RadialGradient(
+                          colors: [Color(0xFF6A2A14), Color(0xFF2E1F3E), Color(0xFF16121F)],
+                          stops: [0, 0.55, 1],
+                          center: Alignment(0, 0.15),
+                          radius: 0.95,
+                        )
+                      : const RadialGradient(
+                          colors: [Color(0xFF1D1B26), AppColors.obsidian0],
+                          center: Alignment(-0.3, -0.4),
+                          radius: 1.1,
+                        ))
+                  .createShader(Offset.zero & Size.square(s)),
       );
-      canvas.translate(s * 0.14, s * 0.14);
-      canvas.scale(0.72);
+      final k = vivid ? 0.82 : 0.72;
+      canvas.translate(s * (1 - k) / 2, s * (1 - k) / 2);
+      canvas.scale(k);
     }
 
     final c = Offset(s / 2, s / 2);
@@ -58,9 +74,9 @@ class ObsidianLogoPainter extends CustomPainter {
 
     // Vértices do hexágono externo (pedra lapidada) e interno (furo da anilha).
     List<Offset> hex(double r, double rot) => List.generate(6, (i) {
-          final a = rot + i * math.pi / 3;
-          return c + Offset(math.cos(a), math.sin(a)) * r;
-        });
+      final a = rot + i * math.pi / 3;
+      return c + Offset(math.cos(a), math.sin(a)) * r;
+    });
     final outer = hex(rOuter, -math.pi / 2);
     final inner = hex(rInner, -math.pi / 2);
 
@@ -70,21 +86,30 @@ class ObsidianLogoPainter extends CustomPainter {
         c,
         rOuter * 1.02,
         Paint()
-          ..color = AppColors.lava.withValues(alpha: 0.18 * glow)
+          ..color = AppColors.lava.withValues(alpha: (vivid ? 0.55 : 0.18) * glow)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.08),
       );
     }
 
     // Facetas: cada trapézio entre o hexágono externo e o interno recebe um
     // tom diferente, simulando a luz batendo no vidro vulcânico.
-    const facetShades = [
-      Color(0xFF3A3648), // topo-direita (mais iluminada, reflexo frio)
-      Color(0xFF24222E),
-      Color(0xFF15141B),
-      Color(0xFF0D0D11),
-      Color(0xFF1A1922),
-      Color(0xFF2C2938),
-    ];
+    final facetShades = vivid
+        ? const [
+            Color(0xFF8676C8),
+            Color(0xFF5E5194),
+            Color(0xFF3B335F),
+            Color(0xFF28223F),
+            Color(0xFF443B6E),
+            Color(0xFF6F62AE),
+          ]
+        : const [
+            Color(0xFF3A3648), // topo-direita (mais iluminada, reflexo frio)
+            Color(0xFF24222E),
+            Color(0xFF15141B),
+            Color(0xFF0D0D11),
+            Color(0xFF1A1922),
+            Color(0xFF2C2938),
+          ];
     for (var i = 0; i < 6; i++) {
       final path = Path()
         ..moveTo(outer[i].dx, outer[i].dy)
@@ -98,7 +123,10 @@ class ObsidianLogoPainter extends CustomPainter {
         path,
         Paint()
           ..shader = LinearGradient(
-            colors: [AppColors.sheen.withValues(alpha: i == 0 || i == 5 ? 0.22 : 0.06), Colors.transparent],
+            colors: [
+              AppColors.sheen.withValues(alpha: i == 0 || i == 5 ? 0.22 : 0.06),
+              Colors.transparent,
+            ],
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
           ).createShader(Offset.zero & Size.square(s)),
@@ -107,7 +135,7 @@ class ObsidianLogoPainter extends CustomPainter {
 
     // Arestas finas das facetas
     final edge = Paint()
-      ..color = const Color(0xFF4A4560).withValues(alpha: 0.55)
+      ..color = vivid ? const Color(0xFFB9ADF5).withValues(alpha: 0.6) : const Color(0xFF4A4560).withValues(alpha: 0.55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = s * 0.006;
     for (var i = 0; i < 6; i++) {
@@ -135,7 +163,7 @@ class ObsidianLogoPainter extends CustomPainter {
         Paint()
           ..color = AppColors.lava.withValues(alpha: 0.85 * glow)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.05
+          ..strokeWidth = s * (vivid ? 0.075 : 0.05)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.025),
@@ -146,7 +174,7 @@ class ObsidianLogoPainter extends CustomPainter {
           ..shader = const LinearGradient(colors: [AppColors.ember, AppColors.lava, AppColors.magma])
               .createShader(Offset.zero & Size.square(s))
           ..style = PaintingStyle.stroke
-          ..strokeWidth = s * 0.018
+          ..strokeWidth = s * (vivid ? 0.03 : 0.018)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
@@ -155,7 +183,10 @@ class ObsidianLogoPainter extends CustomPainter {
         Path()..addPolygon(inner, true),
         Paint()
           ..shader = RadialGradient(
-            colors: [AppColors.lava.withValues(alpha: 0.45 * glow), Colors.transparent],
+            colors: [
+              AppColors.lava.withValues(alpha: (vivid ? 0.9 : 0.45) * glow),
+              Colors.transparent,
+            ],
           ).createShader(Rect.fromCircle(center: c, radius: rInner)),
       );
     }
@@ -163,7 +194,7 @@ class ObsidianLogoPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(ObsidianLogoPainter old) => old.glow != glow || old.background != background;
+  bool shouldRepaint(ObsidianLogoPainter old) => old.glow != glow || old.background != background || old.vivid != vivid;
 }
 
 /// Wordmark "OBSIDIAN BODY" com slogan opcional.

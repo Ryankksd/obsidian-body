@@ -19,7 +19,7 @@ import '../../vulkan/presentation/vulkan_avatar.dart';
 import '../../workouts/data/routine_repository.dart';
 import '../../workouts/data/session_repository.dart';
 import '../../workouts/presentation/session_providers.dart';
-import 'first_steps_card.dart';
+import 'app_tour.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -75,7 +75,7 @@ class HomePage extends ConsumerWidget {
                 Text(active != null ? 'TREINO EM ANDAMENTO' : 'PRÓXIMO TREINO', style: t.labelSmall?.copyWith(color: AppColors.ember)),
                 const SizedBox(height: 8),
                 Text(
-                  active?.session.name ?? nextTemplate?.template.name ?? 'Comece por aqui',
+                  active?.session.name ?? nextTemplate?.template.name ?? 'Nenhuma ficha ainda',
                   style: t.headlineMedium,
                 ),
                 const SizedBox(height: 6),
@@ -83,7 +83,7 @@ class HomePage extends ConsumerWidget {
                   active != null
                       ? '${active.doneSets}/${active.totalSets} séries concluídas'
                       : nextTemplate == null
-                          ? 'Escolha uma ficha pronta e comece hoje mesmo.'
+                          ? 'Use uma ficha pronta, monte a sua ou peça uma ao Vulkan.'
                           : nextTemplate.exercises.map((e) => exercises[e.exerciseId]?.name ?? '').where((n) => n.isNotEmpty).take(4).join(' · '),
                   style: t.bodySmall,
                   maxLines: 2,
@@ -309,8 +309,8 @@ class HomePage extends ConsumerWidget {
                   if (user?.isDemo ?? false) const Pill('DEMO', color: AppColors.sheen, icon: Icons.science_outlined),
                 ],
               ),
+              const TourOffer(),
               const SizedBox(height: 20),
-              const FirstStepsCard(),
               hero,
               const SizedBox(height: 16),
               kpis,
