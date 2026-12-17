@@ -3,13 +3,18 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.5.1] - 2026-12-17
+
+### Alterado
+- **Tutorial opcional:** saiu o "Primeiros passos" do Início e a dica fixa no treino. Agora o app pergunta uma única vez se você quer um tour rápido; ele também fica em Configurações → Ajuda → Como usar o app.
+- **Fichas prontas** saíram do fim da tela Treinos e ficam num botão no topo (só aparecem sozinhas quando você ainda não tem nenhuma ficha).
+- **Ícone mais visível:** o cubo de obsidiana ficou mais claro e brilhante no Windows e no Android.
+
 ## [1.5.0] - 2026-12-17
 
 ### Adicionado
 - **Fichas prontas:** 4 fichas para escolher com um toque (Iniciante corpo inteiro, Em casa sem equipamento, ABC e Superior/Inferior), com prévia dos exercícios antes de usar.
-- **Primeiros passos:** guia no Início que mostra o que fazer (escolher ficha, primeiro treino, anotar o peso, falar com o Vulkan) e se marca sozinho.
 - **Botão "?"** que explica em palavras simples Sequência, Volume, Recordes, 1RM, anilhas e aquecimento.
-- **Dica no primeiro treino** explicando como registrar as séries.
 
 ### Alterado
 - Telas vazias (Progresso, Histórico, Corpo, Nutrição) agora têm o Vulkan e dizem exatamente o próximo passo.
