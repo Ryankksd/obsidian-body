@@ -19,6 +19,7 @@ import '../../vulkan/presentation/vulkan_avatar.dart';
 import '../../workouts/data/routine_repository.dart';
 import '../../workouts/data/session_repository.dart';
 import '../../workouts/presentation/session_providers.dart';
+import 'first_steps_card.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -74,7 +75,7 @@ class HomePage extends ConsumerWidget {
                 Text(active != null ? 'TREINO EM ANDAMENTO' : 'PRÓXIMO TREINO', style: t.labelSmall?.copyWith(color: AppColors.ember)),
                 const SizedBox(height: 8),
                 Text(
-                  active?.session.name ?? nextTemplate?.template.name ?? 'Treino livre',
+                  active?.session.name ?? nextTemplate?.template.name ?? 'Comece por aqui',
                   style: t.headlineMedium,
                 ),
                 const SizedBox(height: 6),
@@ -82,7 +83,7 @@ class HomePage extends ConsumerWidget {
                   active != null
                       ? '${active.doneSets}/${active.totalSets} séries concluídas'
                       : nextTemplate == null
-                          ? 'Crie uma ficha ou peça uma ao Vulkan.'
+                          ? 'Escolha uma ficha pronta e comece hoje mesmo.'
                           : nextTemplate.exercises.map((e) => exercises[e.exerciseId]?.name ?? '').where((n) => n.isNotEmpty).take(4).join(' · '),
                   style: t.bodySmall,
                   maxLines: 2,
@@ -90,10 +91,18 @@ class HomePage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 18),
                 LavaButton(
-                  label: active != null ? 'Continuar treino' : 'Iniciar treino',
-                  icon: Icons.play_arrow_rounded,
+                  label: active != null
+                      ? 'Continuar treino'
+                      : nextTemplate == null
+                          ? 'Ver fichas'
+                          : 'Iniciar treino',
+                  icon: active == null && nextTemplate == null ? Icons.view_list_outlined : Icons.play_arrow_rounded,
                   expand: false,
                   onPressed: () async {
+                    if (active == null && nextTemplate == null) {
+                      context.go(Routes.workouts);
+                      return;
+                    }
                     if (active == null) {
                       await ref.read(sessionRepositoryProvider).start(templateId: nextTemplate?.template.id);
                     }
@@ -112,10 +121,35 @@ class HomePage extends ConsumerWidget {
     final kpis = ResponsiveGrid(
       columns: Responsive.columns(context, mobile: 2, tablet: 4, desktop: 4),
       children: [
-        StatTile(label: 'Sequência', value: '${stats.weeklyStreak} sem', icon: Icons.local_fire_department, color: AppColors.lava),
-        StatTile(label: 'Esta semana', value: '${stats.workoutsThisWeek} treinos', icon: Icons.calendar_today_outlined, color: AppColors.sheen),
-        StatTile(label: 'Volume semanal', value: stats.weeks.isEmpty ? '—' : Fmt.tonnage(stats.weeks.last.volume, unit), icon: Icons.stacked_bar_chart, color: AppColors.info),
-        StatTile(label: 'Recordes', value: '${stats.prEvents.length}', icon: Icons.emoji_events_outlined, color: AppColors.warning),
+        StatTile(
+          label: 'Sequência',
+          value: '${stats.weeklyStreak} sem',
+          icon: Icons.local_fire_department,
+          color: AppColors.lava,
+          help: 'Quantas semanas seguidas você treinou pelo menos uma vez. Treine toda semana para o número subir.',
+        ),
+        StatTile(
+          label: 'Semana',
+          value: '${stats.workoutsThisWeek} treinos',
+          icon: Icons.calendar_today_outlined,
+          color: AppColors.sheen,
+          help: 'Treinos que você terminou desde segunda-feira.',
+        ),
+        StatTile(
+          label: 'Volume semanal',
+          value: stats.weeks.isEmpty ? '—' : Fmt.tonnage(stats.weeks.last.volume, unit),
+          icon: Icons.stacked_bar_chart,
+          color: AppColors.info,
+          help: 'Todo o peso que você levantou na semana: peso × repetições de cada série, somados. '
+              'Ex.: 3 séries de 10 com 20 kg = 600 kg. Se esse número sobe com o tempo, você está evoluindo.',
+        ),
+        StatTile(
+          label: 'Recordes',
+          value: '${stats.prEvents.length}',
+          icon: Icons.emoji_events_outlined,
+          color: AppColors.warning,
+          help: 'Vezes em que você bateu sua melhor marca num exercício: mais peso ou mais repetições do que nunca.',
+        ),
       ],
     );
 
@@ -276,6 +310,7 @@ class HomePage extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 20),
+              const FirstStepsCard(),
               hero,
               const SizedBox(height: 16),
               kpis,

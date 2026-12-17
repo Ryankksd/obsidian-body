@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/labels.dart';
 import '../../../core/widgets/charts.dart';
+import '../../vulkan/presentation/vulkan_avatar.dart';
 import '../../../core/widgets/obsidian_widgets.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../exercises/data/exercise_repository.dart';
@@ -29,9 +30,11 @@ class ProgressPage extends ConsumerWidget {
       data: (s) => s.totalWorkouts == 0
           ? EmptyState(
               icon: Icons.insights_outlined,
-              title: 'Sem dados ainda',
-              message: 'Conclua seu primeiro treino e a evolução aparece aqui: recordes, volume, mapa muscular.',
-              actionLabel: 'Começar treino',
+              art: const VulkanAvatar(size: 120),
+              title: 'Aqui você vê sua evolução',
+              message: 'Depois do seu primeiro treino, esta tela mostra seus recordes, quanto peso você levantou '
+                  'e quais músculos mais trabalhou. Bora começar?',
+              actionLabel: 'Escolher um treino',
               onAction: () => context.go(Routes.workouts),
             )
           : _ProgressBody(stats: s),

@@ -10,6 +10,7 @@ import '../../exercises/data/exercise_repository.dart';
 import '../data/routine_repository.dart';
 import '../data/session_repository.dart';
 import 'session_providers.dart';
+import 'starter_plans_section.dart';
 
 /// Fichas e início de treino.
 class WorkoutsPage extends ConsumerWidget {
@@ -55,7 +56,7 @@ class WorkoutsPage extends ConsumerWidget {
             children: [
               PageHeader(
                 title: 'Treinos',
-                subtitle: 'Suas fichas e treinos prontos para a forja',
+                subtitle: 'Escolha uma ficha e toque em Iniciar treino',
                 actions: [
                   IconButton.filledTonal(
                     tooltip: 'Nova ficha',
@@ -96,12 +97,29 @@ class WorkoutsPage extends ConsumerWidget {
                 error: (e, _) => ErrorState(onRetry: () => ref.invalidate(routinesProvider)),
                 data: (list) {
                   if (list.isEmpty) {
-                    return EmptyState(
-                      icon: Icons.view_list_outlined,
-                      title: 'Nenhuma ficha ainda',
-                      message: 'Crie uma ficha (ABC, PPL, Upper/Lower) ou peça ao Vulkan para montar uma sob medida.',
-                      actionLabel: 'Criar ficha',
-                      onAction: () => _newRoutine(context, ref),
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const StarterPlansSection(highlight: true),
+                        const SizedBox(height: 20),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 12,
+                          runSpacing: 8,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () => _newRoutine(context, ref),
+                              icon: const Icon(Icons.edit_outlined),
+                              label: const Text('Montar minha própria ficha'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => context.go(Routes.vulkan),
+                              icon: const Icon(Icons.local_fire_department_outlined),
+                              label: const Text('Pedir uma ficha ao Vulkan'),
+                            ),
+                          ],
+                        ),
+                      ],
                     );
                   }
                   return Column(
@@ -125,8 +143,10 @@ class WorkoutsPage extends ConsumerWidget {
                                         ],
                                       ],
                                     ),
-                                    if (r.routine.description.isNotEmpty)
-                                      Text(r.routine.description, style: Theme.of(context).textTheme.bodySmall),
+                                    if (r.routine.description.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
+                                      ExpandableText(r.routine.description, maxLines: 2),
+                                    ],
                                   ],
                                 ),
                               ),
@@ -157,6 +177,7 @@ class WorkoutsPage extends ConsumerWidget {
                           ),
                         const SizedBox(height: 28),
                       ],
+                      const StarterPlansSection(),
                     ],
                   );
                 },

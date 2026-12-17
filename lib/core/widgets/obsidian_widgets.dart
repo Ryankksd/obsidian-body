@@ -259,6 +259,7 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.compact = false,
+    this.art,
   });
 
   final IconData icon;
@@ -267,6 +268,9 @@ class EmptyState extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool compact;
+
+  /// Ilustração no lugar do ícone (ex.: o Vulkan).
+  final Widget? art;
 
   @override
   Widget build(BuildContext context) {
@@ -279,6 +283,9 @@ class EmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (art != null)
+                art!
+              else
               Container(
                 width: compact ? 56 : 76,
                 height: compact ? 56 : 76,
@@ -381,11 +388,15 @@ class StatTile extends StatelessWidget {
     this.accent = false,
     this.caption,
     this.color,
+    this.help,
   });
 
   final String label;
   final String value;
   final String? caption;
+
+  /// Explicação simples do número (abre ao tocar no "?").
+  final String? help;
   final IconData? icon;
   final bool accent;
   final Color? color;
@@ -418,6 +429,7 @@ class StatTile extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               Expanded(child: Text(label.toUpperCase(), style: t.labelSmall, overflow: TextOverflow.ellipsis)),
+              if (help != null) HelpButton(title: label, text: help!, size: 14),
             ],
           ),
           const SizedBox(height: 12),
@@ -512,4 +524,96 @@ Future<bool> confirmDialog(
     ),
   );
   return result ?? false;
+}
+
+
+/// Abre uma explicação curta em linguagem simples.
+Future<void> showHelp(BuildContext context, {required String title, required String text}) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Icon(Icons.lightbulb_outline, color: AppColors.ember),
+      title: Text(title),
+      content: Text(text, style: Theme.of(ctx).textTheme.bodyMedium),
+      actions: [FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Entendi'))],
+    ),
+  );
+}
+
+/// Pequeno "?" que explica um termo.
+class HelpButton extends StatelessWidget {
+  const HelpButton({super.key, required this.title, required this.text, this.size = 16});
+
+  final String title;
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'O que é isso?',
+      child: InkResponse(
+        radius: 18,
+        onTap: () => showHelp(context, title: title, text: text),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Icon(Icons.help_outline_rounded, size: size, color: AppColors.textSecondary),
+        ),
+      ),
+    );
+  }
+}
+
+/// Texto longo recolhido, com "Ver mais" / "Ver menos".
+class ExpandableText extends StatefulWidget {
+  const ExpandableText(this.text, {super.key, this.maxLines = 3, this.style});
+
+  final String text;
+  final int maxLines;
+  final TextStyle? style;
+
+  @override
+  State<ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<ExpandableText> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = widget.style ?? Theme.of(context).textTheme.bodySmall;
+    return LayoutBuilder(
+      builder: (context, c) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.text, style: style),
+          maxLines: widget.maxLines,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: c.maxWidth);
+        final overflows = painter.didExceedMaxLines;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.text,
+              style: style,
+              maxLines: _open ? null : widget.maxLines,
+              overflow: _open ? null : TextOverflow.ellipsis,
+            ),
+            if (overflows)
+              GestureDetector(
+                onTap: () => setState(() => _open = !_open),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    _open ? 'Ver menos' : 'Ver mais',
+                    style: style?.copyWith(color: AppColors.ember, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
 }

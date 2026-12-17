@@ -128,7 +128,8 @@ class NutritionPage extends ConsumerWidget {
                     const EmptyState(
                       icon: Icons.restaurant_outlined,
                       title: 'Nada registrado hoje',
-                      message: 'Registre refeições de forma rápida: só calorias e macros, sem banco de alimentos.',
+                      message: 'Toque em "Adicionar" depois de comer e anote as calorias e a proteína. '
+                          'Para a água, use os botões de 250, 500 ou 750 ml.',
                       compact: true,
                     ),
                   for (final l in d.logs.where((l) => l.kcal > 0 || l.protein > 0))

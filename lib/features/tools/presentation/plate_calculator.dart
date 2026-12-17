@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/obsidian_widgets.dart';
 import '../../settings/data/app_settings.dart';
 import '../../settings/data/profile_repository.dart';
 import '../../workouts/domain/training_math.dart';
@@ -71,7 +72,16 @@ class _PlateCalculatorState extends ConsumerState<PlateCalculator> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Calculadora de anilhas', style: t.headlineSmall),
+        Row(
+          children: [
+            Expanded(child: Text('Calculadora de anilhas', style: t.headlineSmall)),
+            const HelpButton(
+              title: 'Calculadora de anilhas',
+              text: 'Diga o peso total que quer na barra e o peso da barra. '
+                  'O app mostra quais anilhas colocar em CADA lado.',
+            ),
+          ],
+        ),
         const SizedBox(height: 16),
         Row(
           children: [

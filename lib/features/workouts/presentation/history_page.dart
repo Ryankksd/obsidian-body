@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../vulkan/presentation/vulkan_avatar.dart';
 import '../../../core/widgets/obsidian_widgets.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../exercises/data/exercise_repository.dart';
@@ -71,8 +72,14 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
         final list = filtered.isEmpty
             ? EmptyState(
                 icon: Icons.event_busy_outlined,
-                title: _selectedDay == null ? 'Nenhum treino registrado' : 'Sem treino neste dia',
-                message: _selectedDay == null ? 'Seu histórico vai aparecer aqui.' : 'Escolha outro dia no calendário.',
+                art: _selectedDay == null ? const VulkanAvatar(size: 96) : null,
+                title: _selectedDay == null ? 'Nenhum treino ainda' : 'Sem treino neste dia',
+                message: _selectedDay == null
+                    ? 'Cada treino que você terminar fica salvo aqui, com os pesos e repetições. '
+                        'Os dias treinados ficam marcados no calendário.'
+                    : 'Escolha outro dia no calendário.',
+                actionLabel: _selectedDay == null ? 'Escolher um treino' : null,
+                onAction: _selectedDay == null ? () => context.go(Routes.workouts) : null,
                 compact: true,
               )
             : Column(

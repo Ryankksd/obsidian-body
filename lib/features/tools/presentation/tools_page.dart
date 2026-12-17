@@ -71,7 +71,17 @@ class _OneRmCalculatorState extends ConsumerState<_OneRmCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Estimativa de 1RM', style: t.headlineSmall),
+        Row(
+          children: [
+            Expanded(child: Text('Estimativa de 1RM', style: t.headlineSmall)),
+            const HelpButton(
+              title: 'Estimativa de 1RM',
+              text: '1RM é o peso máximo que você levantaria uma única vez. '
+                  'Em vez de testar (o que é arriscado), coloque um peso e quantas repetições conseguiu fazer com ele: '
+                  'o app calcula o seu máximo e quanto peso usar para 3, 5, 8 ou 12 repetições.',
+            ),
+          ],
+        ),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -164,7 +174,16 @@ class _WarmupCalculatorState extends ConsumerState<_WarmupCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Aquecimento', style: t.headlineSmall),
+        Row(
+          children: [
+            Expanded(child: Text('Aquecimento', style: t.headlineSmall)),
+            const HelpButton(
+              title: 'Aquecimento',
+              text: 'Antes das séries pesadas, faça estas séries mais leves para preparar músculos e articulações. '
+                  'Coloque o peso que vai usar no treino e siga a lista de cima para baixo.',
+            ),
+          ],
+        ),
         const SizedBox(height: 16),
         TextField(
           controller: _weight,

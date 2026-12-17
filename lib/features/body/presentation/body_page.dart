@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/charts.dart';
+import '../../vulkan/presentation/vulkan_avatar.dart';
 import '../../../core/widgets/obsidian_widgets.dart';
 import '../../../core/widgets/responsive.dart';
 import '../../../data/db/app_database.dart';
@@ -62,9 +63,11 @@ class _MeasurementsTabState extends ConsumerState<_MeasurementsTab> {
         if (list.isEmpty) {
           return EmptyState(
             icon: Icons.straighten,
-            title: 'Nenhuma medida',
-            message: 'Registre peso, % de gordura e circunferências para acompanhar a lapidação.',
-            actionLabel: 'Registrar medidas',
+            art: const VulkanAvatar(size: 120),
+            title: 'Anote seu peso',
+            message: 'Comece só com o peso de hoje. Se quiser, adicione cintura, braço e outras medidas. '
+                'Anotando de vez em quando, você vê aqui um gráfico da sua mudança.',
+            actionLabel: 'Anotar meu peso',
             onAction: () => showMeasurementDialog(context),
           );
         }
