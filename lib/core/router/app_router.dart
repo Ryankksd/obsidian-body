@@ -68,7 +68,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   CustomTransitionPage<void> fade(GoRouterState state, Widget child) => CustomTransitionPage(
         key: state.pageKey,
         child: child,
-        transitionDuration: const Duration(milliseconds: 260),
+        transitionDuration: const Duration(milliseconds: 200),
+        // A tela antiga sai na hora: sem isso as duas ficavam sobrepostas
+        // durante o fade e a aba anterior "fantasma" aparecia por um instante.
+        reverseTransitionDuration: Duration.zero,
         transitionsBuilder: (context, animation, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           child: child,
