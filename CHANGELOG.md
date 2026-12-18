@@ -3,6 +3,13 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.5.2] - 2026-12-17
+
+### Segurança
+- O servidor agora exige senha de no mínimo 8 caracteres com letras e números (a mesma regra do app), inclusive para contas criadas por fora do app.
+- O resumo de dados enviado ao Vulkan tem tamanho máximo no servidor, para evitar abuso de custo da IA.
+- Backup automático do Android desligado: os dados do app não vão para o backup do Google nem para transferência entre aparelhos (eles voltam pela sincronização da conta).
+
 ## [1.5.1] - 2026-12-17
 
 ### Alterado
