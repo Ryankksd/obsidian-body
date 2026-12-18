@@ -3,6 +3,12 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.0] - 2026-12-18
+
+### Visual
+- Logo e ícone novos: uma pedra de obsidiana lapidada em facetas, grafite com o reflexo lilás do app. Usado no ícone do Android e do Windows, nas telas de abertura, no login e na barra lateral.
+- Vulkan redesenhado no mesmo estilo do logo: uma pedra de obsidiana com olhos de brasa e lascas de obsidiana girando em volta. Ele flutua, balança, inclina para onde olha e pisca; quando está pensando, as lascas aceleram.
+
 ## [1.5.2] - 2026-12-17
 
 ### Segurança
