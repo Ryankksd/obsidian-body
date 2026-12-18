@@ -29,6 +29,8 @@ const corsHeaders = {
 
 const MAX_MESSAGES = 30;
 const MAX_CHARS_PER_MESSAGE = 6000;
+// Resumo do usuário (histórico, PRs, medidas) montado pelo app; limitado para evitar abuso de custo.
+const MAX_CONTEXT_CHARS = 12000;
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -233,7 +235,7 @@ Deno.serve(async (req) => {
   }
   const messages = sanitizeMessages(body.messages);
   if (!messages) return json(400, { error: "Envie ao menos uma mensagem do usuário." });
-  const context = typeof body.context === "string" ? body.context : null;
+  const context = typeof body.context === "string" ? body.context.slice(0, MAX_CONTEXT_CHARS) : null;
   const userName = typeof body.userName === "string" ? body.userName.slice(0, 60) : "";
 
   // 3) Rate limit por usuário (atômico, no banco).
