@@ -3,6 +3,11 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.1] - 2026-12-18
+
+### Corrigido
+- Ao trocar de aba, a tela anterior não fica mais aparecendo por um instante por cima da nova: ela sai na hora e a nova entra mais rápido.
+
 ## [1.6.0] - 2026-12-18
 
 ### Visual
