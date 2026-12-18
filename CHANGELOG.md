@@ -3,6 +3,15 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.2] - 2026-12-18
+
+### Corrigido
+- Troca de abas instantânea no celular e no Windows. Com a animação de fade, a tela anterior continuava embaixo até a nova terminar de aparecer, e a aba antiga ficava visível por um instante.
+
+### Desempenho
+- O Vulkan pesa bem menos para desenhar: o corpo e as lascas são desenhados uma vez e reaproveitados como imagem, os desfoques do brilho dos olhos e da sombra viraram degradês, e a animação roda a 30 quadros por segundo.
+- Os cartões não têm mais a sombra escura desfocada, que quase não aparecia no tema escuro e deixava a rolagem mais pesada, principalmente na lista de exercícios.
+
 ## [1.6.1] - 2026-12-18
 
 ### Corrigido
