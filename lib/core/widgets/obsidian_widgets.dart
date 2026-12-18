@@ -56,7 +56,8 @@ class ObsidianCard extends StatelessWidget {
         boxShadow: [
           if (glow || tint != null)
             BoxShadow(color: (accent ?? AppColors.lava).withValues(alpha: glow ? 0.25 : 0.1), blurRadius: 30, spreadRadius: -8),
-          if (dark) const BoxShadow(color: Color(0x66000000), blurRadius: 20, offset: Offset(0, 6)),
+          // Sem sombra escura: era quase invisível sobre o fundo preto e custava
+          // um desfoque por cartão a cada quadro de rolagem.
         ],
       ),
       padding: const EdgeInsets.all(1),

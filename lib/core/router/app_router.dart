@@ -68,15 +68,18 @@ final routerProvider = Provider<GoRouter>((ref) {
   CustomTransitionPage<void> fade(GoRouterState state, Widget child) => CustomTransitionPage(
         key: state.pageKey,
         child: child,
-        transitionDuration: const Duration(milliseconds: 200),
-        // A tela antiga sai na hora: sem isso as duas ficavam sobrepostas
-        // durante o fade e a aba anterior "fantasma" aparecia por um instante.
-        reverseTransitionDuration: Duration.zero,
+        transitionDuration: const Duration(milliseconds: 260),
         transitionsBuilder: (context, animation, _, child) => FadeTransition(
           opacity: CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
           child: child,
         ),
       );
+
+  // Abas do app trocam na hora, sem animação. Com fade, o Navigator mantém a
+  // tela anterior embaixo até a nova terminar de aparecer, e a aba antiga
+  // ficava visível por um instante (além de desenhar duas telas por quadro).
+  NoTransitionPage<void> tab(GoRouterState state, Widget child) =>
+      NoTransitionPage(key: state.pageKey, child: child);
 
   return GoRouter(
     initialLocation: Routes.splash,
@@ -111,42 +114,42 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
         routes: [
-          GoRoute(path: Routes.home, pageBuilder: (c, s) => fade(s, const HomePage())),
+          GoRoute(path: Routes.home, pageBuilder: (c, s) => tab(s, const HomePage())),
           GoRoute(
             path: Routes.workouts,
-            pageBuilder: (c, s) => fade(s, const WorkoutsPage()),
+            pageBuilder: (c, s) => tab(s, const WorkoutsPage()),
             routes: [
               GoRoute(
                 path: 'routine/:id',
-                pageBuilder: (c, s) => fade(s, RoutineEditorPage(routineId: s.pathParameters['id']!)),
+                pageBuilder: (c, s) => tab(s, RoutineEditorPage(routineId: s.pathParameters['id']!)),
               ),
             ],
           ),
-          GoRoute(path: Routes.progress, pageBuilder: (c, s) => fade(s, const ProgressPage())),
-          GoRoute(path: Routes.vulkan, pageBuilder: (c, s) => fade(s, const VulkanPage())),
-          GoRoute(path: Routes.more, pageBuilder: (c, s) => fade(s, const MorePage())),
+          GoRoute(path: Routes.progress, pageBuilder: (c, s) => tab(s, const ProgressPage())),
+          GoRoute(path: Routes.vulkan, pageBuilder: (c, s) => tab(s, const VulkanPage())),
+          GoRoute(path: Routes.more, pageBuilder: (c, s) => tab(s, const MorePage())),
           GoRoute(
             path: Routes.exercises,
-            pageBuilder: (c, s) => fade(s, const ExercisesPage()),
+            pageBuilder: (c, s) => tab(s, const ExercisesPage()),
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (c, s) => fade(s, ExerciseDetailPage(exerciseId: s.pathParameters['id']!)),
+                pageBuilder: (c, s) => tab(s, ExerciseDetailPage(exerciseId: s.pathParameters['id']!)),
               ),
             ],
           ),
-          GoRoute(path: Routes.body, pageBuilder: (c, s) => fade(s, const BodyPage())),
-          GoRoute(path: Routes.nutrition, pageBuilder: (c, s) => fade(s, const NutritionPage())),
-          GoRoute(path: Routes.tools, pageBuilder: (c, s) => fade(s, const ToolsPage())),
-          GoRoute(path: Routes.achievements, pageBuilder: (c, s) => fade(s, const AchievementsPage())),
-          GoRoute(path: Routes.settings, pageBuilder: (c, s) => fade(s, const SettingsPage())),
+          GoRoute(path: Routes.body, pageBuilder: (c, s) => tab(s, const BodyPage())),
+          GoRoute(path: Routes.nutrition, pageBuilder: (c, s) => tab(s, const NutritionPage())),
+          GoRoute(path: Routes.tools, pageBuilder: (c, s) => tab(s, const ToolsPage())),
+          GoRoute(path: Routes.achievements, pageBuilder: (c, s) => tab(s, const AchievementsPage())),
+          GoRoute(path: Routes.settings, pageBuilder: (c, s) => tab(s, const SettingsPage())),
           GoRoute(
             path: Routes.history,
-            pageBuilder: (c, s) => fade(s, const HistoryPage()),
+            pageBuilder: (c, s) => tab(s, const HistoryPage()),
             routes: [
               GoRoute(
                 path: ':id',
-                pageBuilder: (c, s) => fade(s, SessionDetailPage(sessionId: s.pathParameters['id']!)),
+                pageBuilder: (c, s) => tab(s, SessionDetailPage(sessionId: s.pathParameters['id']!)),
               ),
             ],
           ),

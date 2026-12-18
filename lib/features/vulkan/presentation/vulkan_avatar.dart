@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +27,9 @@ class VulkanAvatar extends StatefulWidget {
 }
 
 class _VulkanAvatarState extends State<VulkanAvatar> with SingleTickerProviderStateMixin {
+  /// 6 s a 30 quadros por segundo.
+  static const _frames = 180.0;
+
   late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(seconds: 6));
 
   /// Avatares minúsculos (lista de mensagens) ficam parados para economizar
@@ -66,7 +70,9 @@ class _VulkanAvatarState extends State<VulkanAvatar> with SingleTickerProviderSt
           animation: _c,
           builder: (context, _) => CustomPaint(
             painter: VulkanMascotPainter(
-              t: _c.value,
+              // 30 quadros por segundo bastam e dividem o trabalho pela metade.
+              t: (_c.value * _frames).floorToDouble() / _frames,
+              pixelRatio: MediaQuery.devicePixelRatioOf(context),
               thinking: widget.thinking,
               backdrop: widget.backdrop ?? widget.size < 64,
             ),
@@ -78,12 +84,15 @@ class _VulkanAvatarState extends State<VulkanAvatar> with SingleTickerProviderSt
 }
 
 class VulkanMascotPainter extends CustomPainter {
-  VulkanMascotPainter({required this.t, this.thinking = false, this.backdrop = false});
+  VulkanMascotPainter({required this.t, this.thinking = false, this.backdrop = false, this.pixelRatio = 2});
 
   /// Fase da animação, de 0 a 1 (um ciclo de 6 s).
   final double t;
   final bool thinking;
   final bool backdrop;
+
+  /// Densidade da tela, para as imagens em cache saírem nítidas.
+  final double pixelRatio;
 
   static const _tau = 2 * math.pi;
 
@@ -123,7 +132,7 @@ class VulkanMascotPainter extends CustomPainter {
     return Offset.zero;
   }
 
-  void _facet(Canvas canvas, List<Offset> pts, Color top, Color bottom, double s) {
+  static void _facet(Canvas canvas, List<Offset> pts, Color top, Color bottom, double s) {
     final path = Path()..addPolygon(pts, true);
     canvas.drawPath(
       path,
@@ -191,12 +200,23 @@ class VulkanMascotPainter extends CustomPainter {
     final look = _look();
 
     // Sombra no chão (diminui quando ele sobe).
-    canvas.drawOval(
-      Rect.fromCenter(center: Offset(s * 0.5, s * 0.965), width: s * (0.46 - bob * 4), height: s * 0.045),
+    // Círculo com degradê achatado na vertical (mais barato que desfoque).
+    final shadowR = s * (0.27 - bob * 2);
+    canvas.save();
+    canvas.translate(s * 0.5, s * 0.965);
+    canvas.scale(1, 0.12);
+    canvas.drawCircle(
+      Offset.zero,
+      shadowR,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.4 - bob * 3)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.015),
+        ..shader = RadialGradient(
+          colors: [
+            Colors.black.withValues(alpha: 0.5 - bob * 3),
+            Colors.black.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: shadowR)),
     );
+    canvas.restore();
 
     // ------------------------------------------------ lascas de obsidiana em órbita
     // Giram atrás dele (o corpo esconde as que passam pela frente).
@@ -219,6 +239,7 @@ class VulkanMascotPainter extends CustomPainter {
       (0.87, 0.038, 0.30, 0.41),
       (0.94, 0.026, -0.42, 0.22),
     ];
+    final shard = _shardImage(s * pixelRatio);
     for (final (ph, size, dy, rad) in shards) {
       final a = (t * orbitSpeed * (rad > 0.4 ? 1 : -1) + ph) * _tau;
       final depth = (math.sin(a) + 1) / 2; // 0 = fundo, 1 = frente
@@ -226,17 +247,21 @@ class VulkanMascotPainter extends CustomPainter {
       final cy = 0.55 + dy + math.sin(a) * 0.05 + math.sin((t + ph) * _tau * 3) * 0.015 + bob * 0.5;
       final k = size * 1.55 * (0.8 + 0.3 * depth);
       final c = Offset(cx * s, cy * s);
+      final dim = (0.8 + 0.2 * depth);
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(a * 1.5 + ph * 4);
-      final tp = Offset(0, -k * s), o = Offset(k * 0.65 * s, 0), bt = Offset(0, k * s), i = Offset(-k * 0.6 * s, 0);
-      const mid = Offset.zero;
-      final dim = 0.8 + 0.2 * depth;
-      Color f(Color c) => Color.lerp(const Color(0xFF08080A), c, dim)!;
-      _facet(canvas, [tp, mid, i], f(_sheenHi), f(_sheenLo), s);
-      _facet(canvas, [tp, o, mid], f(const Color(0xFF5E577D)), f(const Color(0xFF3C384E)), s);
-      _facet(canvas, [i, mid, bt], f(const Color(0xFF2E2C3A)), f(const Color(0xFF17171C)), s);
-      _facet(canvas, [mid, o, bt], f(const Color(0xFF1E1D25)), f(const Color(0xFF0C0C0F)), s);
+      canvas.drawImageRect(
+        shard,
+        Rect.fromLTWH(0, 0, shard.width.toDouble(), shard.height.toDouble()),
+        Rect.fromCenter(center: Offset.zero, width: k * s * 1.3, height: k * s * 2),
+        Paint()
+          ..filterQuality = FilterQuality.low
+          ..colorFilter = ColorFilter.mode(
+            Color.fromRGBO((255 * dim).round(), (255 * dim).round(), (255 * dim).round(), 1),
+            BlendMode.modulate,
+          ),
+      );
       canvas.restore();
     }
 
@@ -252,6 +277,129 @@ class VulkanMascotPainter extends CustomPainter {
     canvas.translate(-pivot.dx, -pivot.dy);
 
     // ------------------------------------------------ corpo (pedra de obsidiana)
+    // O corpo é estático em relação ao próprio movimento: vem pronto do cache.
+    final img = _bodyImage(s, pixelRatio);
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      Rect.fromLTWH(0, 0, s, s),
+      Paint()..filterQuality = FilterQuality.medium,
+    );
+
+    // ------------------------------------------------ olhos de brasa
+    final blink = math.max(_pulse(0.31, 0.022), math.max(_pulse(0.83, 0.02), _pulse(0.875, 0.02)));
+    for (final ex in [0.405, 0.595]) {
+      final ctr = p(ex + look.dx * 0.025, 0.6 + look.dy * 0.022);
+      final open = thinking ? 0.55 : 1 - blink * 0.92;
+      final eye = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: ctr, width: s * 0.075, height: s * 0.12 * open),
+        Radius.circular(s * 0.04),
+      );
+      final halo = Rect.fromCenter(center: ctr, width: s * 0.2, height: s * (0.12 * open + 0.12));
+      canvas.drawOval(
+        halo,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              AppColors.lava.withValues(alpha: 0.6 * glow),
+              AppColors.lava.withValues(alpha: 0),
+            ],
+          ).createShader(halo),
+      );
+      canvas.drawRRect(
+        eye,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_eyeCore, AppColors.ember, AppColors.lava],
+          ).createShader(eye.outerRect),
+      );
+      if (open > 0.4) {
+        canvas.drawCircle(
+          ctr + Offset(-s * 0.012, -s * 0.025 * open),
+          s * 0.011,
+          Paint()..color = Colors.white.withValues(alpha: 0.9),
+        );
+      }
+    }
+    // Sorrisinho discreto (some quando pensa).
+    if (!thinking) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(p(0.45, 0.715).dx, p(0.45, 0.715).dy)
+          ..quadraticBezierTo(p(0.5, 0.745).dx, p(0.5, 0.745).dy, p(0.555, 0.71).dx, p(0.555, 0.71).dy),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1, s * 0.016)
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.ember.withValues(alpha: 0.85),
+      );
+    } else {
+      canvas.drawLine(
+        p(0.47, 0.725),
+        p(0.53, 0.72),
+        Paint()
+          ..strokeWidth = math.max(1, s * 0.014)
+          ..strokeCap = StrokeCap.round
+          ..color = AppColors.ember.withValues(alpha: 0.7),
+      );
+      // Faíscas em losango subindo.
+      for (var i = 0; i < 4; i++) {
+        final ph = (t * 2 + i / 4) % 1.0;
+        final x = 0.5 + math.sin(i * 1.9 + ph * 4) * 0.1;
+        final y = 0.12 - ph * 0.12;
+        final d = s * 0.018 * (1 - ph);
+        final c = p(x, y);
+        canvas.drawPath(
+          Path()
+            ..addPolygon([c + Offset(0, -d), c + Offset(d * 0.6, 0), c + Offset(0, d), c + Offset(-d * 0.6, 0)], true),
+          Paint()..color = Color.lerp(Colors.white, AppColors.sheen, ph)!.withValues(alpha: 1 - ph),
+        );
+      }
+    }
+
+    canvas.restore(); // movimento do corpo
+
+    if (backdrop) canvas.restore();
+  }
+
+  static final _bodyCache = <int, ui.Image>{};
+  static final _shardCache = <int, ui.Image>{};
+
+  /// Corpo desenhado uma vez por tamanho e guardado como imagem.
+  static ui.Image _bodyImage(double s, double ratio) {
+    final px = (s * ratio).ceil().clamp(1, 1200);
+    return _bodyCache[px] ??= () {
+      if (_bodyCache.length > 12) _bodyCache.clear();
+      final rec = ui.PictureRecorder();
+      final canvas = Canvas(rec)..scale(px / s);
+      _paintBody(canvas, s);
+      return rec.endRecording().toImageSync(px, px);
+    }();
+  }
+
+  /// Uma lasca desenhada uma vez por tamanho (as 14 reaproveitam a mesma).
+  static ui.Image _shardImage(double px) {
+    final w = (px * 0.09).ceil().clamp(4, 200), h = (w / 0.65).ceil();
+    return _shardCache[w] ??= () {
+      if (_shardCache.length > 12) _shardCache.clear();
+      final rec = ui.PictureRecorder();
+      final canvas = Canvas(rec);
+      final cx = w * 0.48, cy = h / 2;
+      final tp = Offset(cx, 0), o = Offset(w.toDouble(), cy), bt = Offset(cx, h.toDouble()), i = Offset(0, cy);
+      final mid = Offset(cx, cy);
+      final e = h * 7.0; // arestas na mesma espessura de antes
+      _facet(canvas, [tp, mid, i], _sheenHi, _sheenLo, e);
+      _facet(canvas, [tp, o, mid], const Color(0xFF5E577D), const Color(0xFF3C384E), e);
+      _facet(canvas, [i, mid, bt], const Color(0xFF2E2C3A), const Color(0xFF17171C), e);
+      _facet(canvas, [mid, o, bt], const Color(0xFF1E1D25), const Color(0xFF0C0C0F), e);
+      return rec.endRecording().toImageSync(w, h);
+    }();
+  }
+
+  static void _paintBody(Canvas canvas, double s) {
+    Offset p(double x, double y) => Offset(x * s, (y - 0.04) * s);
     // Silhueta irregular de pedra lascada (assimétrica, com uma lasca na base).
     final top = p(0.54, 0.22), utl = p(0.33, 0.27), ul = p(0.17, 0.41), l = p(0.13, 0.59), bl = p(0.22, 0.8);
     final bt = p(0.46, 0.93), chip = p(0.6, 0.9), br = p(0.75, 0.83), r = p(0.87, 0.63), ur = p(0.84, 0.4);
@@ -335,80 +483,9 @@ class VulkanMascotPainter extends CustomPainter {
       Path()..addPolygon([p(0.6, 0.255), p(0.66, 0.265), p(0.6, 0.275)], true),
       glare..color = Colors.white.withValues(alpha: 0.4),
     );
-
-    // ------------------------------------------------ olhos de brasa
-    final blink = math.max(_pulse(0.31, 0.022), math.max(_pulse(0.83, 0.02), _pulse(0.875, 0.02)));
-    for (final ex in [0.405, 0.595]) {
-      final ctr = p(ex + look.dx * 0.025, 0.6 + look.dy * 0.022);
-      final open = thinking ? 0.55 : 1 - blink * 0.92;
-      final eye = RRect.fromRectAndRadius(
-        Rect.fromCenter(center: ctr, width: s * 0.075, height: s * 0.12 * open),
-        Radius.circular(s * 0.04),
-      );
-      canvas.drawRRect(
-        eye.inflate(s * 0.02),
-        Paint()
-          ..color = AppColors.lava.withValues(alpha: 0.55 * glow)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.025),
-      );
-      canvas.drawRRect(
-        eye,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [_eyeCore, AppColors.ember, AppColors.lava],
-          ).createShader(eye.outerRect),
-      );
-      if (open > 0.4) {
-        canvas.drawCircle(
-          ctr + Offset(-s * 0.012, -s * 0.025 * open),
-          s * 0.011,
-          Paint()..color = Colors.white.withValues(alpha: 0.9),
-        );
-      }
-    }
-    // Sorrisinho discreto (some quando pensa).
-    if (!thinking) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(p(0.45, 0.715).dx, p(0.45, 0.715).dy)
-          ..quadraticBezierTo(p(0.5, 0.745).dx, p(0.5, 0.745).dy, p(0.555, 0.71).dx, p(0.555, 0.71).dy),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, s * 0.016)
-          ..strokeCap = StrokeCap.round
-          ..color = AppColors.ember.withValues(alpha: 0.85),
-      );
-    } else {
-      canvas.drawLine(
-        p(0.47, 0.725),
-        p(0.53, 0.72),
-        Paint()
-          ..strokeWidth = math.max(1, s * 0.014)
-          ..strokeCap = StrokeCap.round
-          ..color = AppColors.ember.withValues(alpha: 0.7),
-      );
-      // Faíscas em losango subindo.
-      for (var i = 0; i < 4; i++) {
-        final ph = (t * 2 + i / 4) % 1.0;
-        final x = 0.5 + math.sin(i * 1.9 + ph * 4) * 0.1;
-        final y = 0.12 - ph * 0.12;
-        final d = s * 0.018 * (1 - ph);
-        final c = p(x, y);
-        canvas.drawPath(
-          Path()
-            ..addPolygon([c + Offset(0, -d), c + Offset(d * 0.6, 0), c + Offset(0, d), c + Offset(-d * 0.6, 0)], true),
-          Paint()..color = Color.lerp(Colors.white, AppColors.sheen, ph)!.withValues(alpha: 1 - ph),
-        );
-      }
-    }
-
-    canvas.restore(); // movimento do corpo
-
-    if (backdrop) canvas.restore();
   }
 
   @override
-  bool shouldRepaint(VulkanMascotPainter old) => old.t != t || old.thinking != thinking || old.backdrop != backdrop;
+  bool shouldRepaint(VulkanMascotPainter old) =>
+      old.t != t || old.thinking != thinking || old.backdrop != backdrop || old.pixelRatio != pixelRatio;
 }
