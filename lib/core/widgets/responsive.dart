@@ -17,7 +17,7 @@ abstract final class Responsive {
   }
 
   static EdgeInsets pagePadding(BuildContext context) =>
-      isDesktop(context) ? const EdgeInsets.fromLTRB(36, 28, 36, 36) : const EdgeInsets.fromLTRB(18, 12, 18, 28);
+      isDesktop(context) ? const EdgeInsets.fromLTRB(36, 28, 36, 36) : const EdgeInsets.fromLTRB(14, 8, 14, 24);
 }
 
 /// Conteúdo de página centralizado com largura máxima confortável.
@@ -47,7 +47,7 @@ class PageHeader extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final desktop = Responsive.isDesktop(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.only(bottom: desktop ? 20 : 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

@@ -131,8 +131,10 @@ class LavaBarChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final maxV = values.isEmpty ? 1.0 : math.max(1.0, values.reduce(math.max));
+    // Celular: gráfico mais baixo, para não ocupar a tela inteira.
+    final h = MediaQuery.sizeOf(context).width < 600 ? height * 0.72 : height;
     return SizedBox(
-      height: height,
+      height: h,
       child: BarChart(
         BarChartData(
           maxY: maxV * 1.15,
@@ -149,7 +151,14 @@ class LavaBarChart extends StatelessWidget {
                 getTitlesWidget: (v, meta) {
                   final i = v.toInt();
                   if (i < 0 || i >= labels.length) return const SizedBox();
-                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(labels[i], style: t.labelSmall));
+                  return Padding(padding: const EdgeInsets.only(top: 6), child: Text(
+                      labels[i],
+                      maxLines: 1,
+                      softWrap: false,
+                      textScaler: TextScaler.noScaling,
+                      style: t.labelSmall?.copyWith(fontSize: 10, letterSpacing: 0),
+                    ),
+                  );
                 },
               ),
             ),

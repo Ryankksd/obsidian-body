@@ -34,6 +34,8 @@ class ObsidianCard extends StatelessWidget {
     final outer = BorderRadius.circular(_radius);
     final inner = BorderRadius.circular(_radius - 1);
     final accent = tint ?? (glow ? AppColors.lava : null);
+    // Celular: um pouco menos de respiro dentro dos cartões.
+    final pad = MediaQuery.sizeOf(context).width < 600 ? padding * 0.8 : padding;
 
     final border = dark
         ? LinearGradient(
@@ -104,7 +106,7 @@ class ObsidianCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  Padding(padding: padding, child: child),
+                  Padding(padding: pad, child: child),
                 ],
               ),
             ),
@@ -407,33 +409,39 @@ class StatTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = color ?? (accent ? AppColors.lava : AppColors.textSecondary);
     return ObsidianCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
       glow: accent,
       tint: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Ícone e "?" em cima; o rótulo ganha a linha inteira embaixo, para
+          // não ser cortado em cartões estreitos (celular, duas colunas).
           Row(
             children: [
-              if (icon != null) ...[
+              if (icon != null)
                 Container(
-                  width: 30,
-                  height: 30,
+                  width: 28,
+                  height: 28,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: c.withValues(alpha: 0.16),
                     border: Border.all(color: c.withValues(alpha: 0.35)),
                   ),
-                  child: Icon(icon, size: 16, color: c),
+                  child: Icon(icon, size: 15, color: c),
                 ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(child: Text(label.toUpperCase(), style: t.labelSmall, overflow: TextOverflow.ellipsis)),
+              const Spacer(),
               if (help != null) HelpButton(title: label, text: help!, size: 14),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(label.toUpperCase(), style: t.labelSmall, maxLines: 1),
+          ),
+          const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -554,10 +562,11 @@ class HelpButton extends StatelessWidget {
     return Tooltip(
       message: 'O que é isso?',
       child: InkResponse(
-        radius: 18,
+        radius: 20,
         onTap: () => showHelp(context, title: title, text: text),
+        // Ícone pequeno, mas área de toque confortável para o dedo.
         child: Padding(
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(9),
           child: Icon(Icons.help_outline_rounded, size: size, color: AppColors.textSecondary),
         ),
       ),

@@ -43,6 +43,23 @@ abstract final class AppTheme {
     );
   }
 
+  /// Tipografia um pouco mais enxuta para celular: títulos e números menores,
+  /// texto corrido igual (continua fácil de ler). Cabe mais na tela sem
+  /// precisar rolar tanto.
+  static TextTheme compact(TextTheme t) {
+    TextStyle? k(TextStyle? s, double size) => s?.copyWith(fontSize: size);
+    return t.copyWith(
+      displayLarge: k(t.displayLarge, 44),
+      displayMedium: k(t.displayMedium, 34),
+      displaySmall: k(t.displaySmall, 28),
+      headlineLarge: k(t.headlineLarge, 24),
+      headlineMedium: k(t.headlineMedium, 21),
+      headlineSmall: k(t.headlineSmall, 18),
+      titleLarge: k(t.titleLarge, 17),
+      titleMedium: k(t.titleMedium, 15),
+    );
+  }
+
   static ThemeData dark() {
     const scheme = ColorScheme(
       brightness: Brightness.dark,

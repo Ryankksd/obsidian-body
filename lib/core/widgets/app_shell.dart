@@ -111,7 +111,6 @@ class AppShell extends ConsumerWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 24, offset: Offset(0, 8))],
               ),
               padding: const EdgeInsets.all(1),
               child: ClipRRect(
@@ -167,7 +166,10 @@ class _MobileNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return NavigationBar(
+    // Rótulos da barra não crescem com a fonte do sistema (senão "Progresso"
+    // quebra em duas linhas nas telas estreitas).
+    return MediaQuery.withNoTextScaling(
+      child: NavigationBar(
       height: 66,
       backgroundColor: dark ? const Color(0xF2121117) : Colors.white,
       indicatorColor: AppColors.lava.withValues(alpha: 0.2),
@@ -175,6 +177,7 @@ class _MobileNav extends StatelessWidget {
       selectedIndex: selectedIndex,
       onDestinationSelected: onDestinationSelected,
       destinations: destinations,
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -53,8 +54,32 @@ class _VulkanAvatarState extends State<VulkanAvatar> with SingleTickerProviderSt
     }
   }
 
+  // Pausa enquanto a tela rola: durante a rolagem nenhuma animação força o
+  // celular a redesenhar a tela inteira, e a rolagem fica lisa.
+  ValueListenable<bool>? _scrolling;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final next = Scrollable.maybeOf(context)?.position.isScrollingNotifier;
+    if (next != _scrolling) {
+      _scrolling?.removeListener(_onScroll);
+      _scrolling = next?..addListener(_onScroll);
+    }
+  }
+
+  void _onScroll() {
+    if (!_animate) return;
+    if (_scrolling?.value ?? false) {
+      _c.stop(canceled: false);
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
   @override
   void dispose() {
+    _scrolling?.removeListener(_onScroll);
     _c.dispose();
     super.dispose();
   }

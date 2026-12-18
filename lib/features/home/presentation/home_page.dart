@@ -57,26 +57,18 @@ class HomePage extends ConsumerWidget {
       if (idx >= 0) nextTemplate = allTemplates[(idx + 1) % allTemplates.length];
     }
 
-    final hero = ObsidianCard(
-      glow: true,
-      padding: const EdgeInsets.all(22),
-      gradient: const LinearGradient(
-        colors: [Color(0xFF3B1408), Color(0xFF1C0F12), Color(0xFF110E16)],
-        stops: [0, 0.5, 1],
-        begin: Alignment.topRight,
-        end: Alignment.bottomLeft,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
+    final heroText = Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(active != null ? 'TREINO EM ANDAMENTO' : 'PRÓXIMO TREINO', style: t.labelSmall?.copyWith(color: AppColors.ember)),
                 const SizedBox(height: 8),
-                Text(
-                  active?.session.name ?? nextTemplate?.template.name ?? 'Nenhuma ficha ainda',
-                  style: t.headlineMedium,
+                Padding(
+                  // No celular, espaço para o Vulkan no canto de cima.
+                  padding: EdgeInsets.only(right: desktop ? 0 : 66),
+                  child: Text(
+                    active?.session.name ?? nextTemplate?.template.name ?? 'Nenhuma ficha ainda',
+                    style: t.headlineMedium,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -110,15 +102,38 @@ class HomePage extends ConsumerWidget {
                   },
                 ),
               ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          VulkanAvatar(size: desktop ? 150 : 104, backdrop: false),
-        ],
+            );
+
+    final hero = ObsidianCard(
+      glow: true,
+      padding: const EdgeInsets.all(22),
+      gradient: const LinearGradient(
+        colors: [Color(0xFF3B1408), Color(0xFF1C0F12), Color(0xFF110E16)],
+        stops: [0, 0.5, 1],
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
       ),
+      // Celular: o Vulkan fica no canto de cima e o texto ocupa a largura toda
+      // (lado a lado, título e botão eram cortados em telas estreitas).
+      child: desktop
+          ? Row(
+              children: [
+                Expanded(child: heroText),
+                const SizedBox(width: 8),
+                const VulkanAvatar(size: 150, backdrop: false),
+              ],
+            )
+          : Stack(
+              clipBehavior: Clip.none,
+              children: [
+                heroText,
+                const Positioned(top: -12, right: -8, child: VulkanAvatar(size: 76, backdrop: false)),
+              ],
+            ),
     );
 
     final kpis = ResponsiveGrid(
+      spacing: desktop ? 14 : 10,
       columns: Responsive.columns(context, mobile: 2, tablet: 4, desktop: 4),
       children: [
         StatTile(
@@ -164,7 +179,7 @@ class HomePage extends ConsumerWidget {
             ],
           ),
           LavaBarChart(
-            height: 160,
+            height: desktop ? 160 : 120,
             values: [for (final w in stats.weeks) w.workouts.toDouble()],
             labels: [for (final w in stats.weeks) '${w.weekStart.day}/${w.weekStart.month}'],
             formatter: (v) => '${v.toInt()} treinos',

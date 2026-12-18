@@ -83,6 +83,7 @@ final appBoundaryKey = GlobalKey();
 
 enum TestScreen {
   phone(Size(390, 844)),
+  smallPhone(Size(360, 760)),
   desktop(Size(1440, 900));
 
   const TestScreen(this.size);

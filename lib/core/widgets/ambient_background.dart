@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -18,11 +19,50 @@ class AmbientBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        const Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _AmbientPainter()))),
+        Positioned.fill(
+          child: RepaintBoundary(
+            child: CustomPaint(painter: _CachedAmbientPainter(MediaQuery.devicePixelRatioOf(context))),
+          ),
+        ),
         child,
       ],
     );
   }
+}
+
+/// Desenha o fundo uma vez por tamanho de tela e guarda como imagem. O
+/// renderizador do Flutter no celular redesenha a tela inteira a cada quadro
+/// em que algo se move (rolagem, animações): uma imagem pronta custa muito
+/// menos do que centenas de pontinhos e degradês.
+class _CachedAmbientPainter extends CustomPainter {
+  const _CachedAmbientPainter(this.ratio);
+
+  final double ratio;
+
+  static final _cache = <String, ui.Image>{};
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final w = (size.width * ratio).ceil(), h = (size.height * ratio).ceil();
+    final key = '${w}x$h';
+    final img = _cache[key] ??= () {
+      if (_cache.length >= 4) _cache.clear();
+      final rec = ui.PictureRecorder();
+      final c = Canvas(rec)..scale(w / size.width, h / size.height);
+      const _AmbientPainter().paint(c, size);
+      return rec.endRecording().toImageSync(w, h);
+    }();
+    canvas.drawImageRect(
+      img,
+      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      Offset.zero & size,
+      Paint()..filterQuality = FilterQuality.low,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CachedAmbientPainter old) => old.ratio != ratio;
 }
 
 class _AmbientPainter extends CustomPainter {

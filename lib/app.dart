@@ -48,6 +48,15 @@ class _ObsidianAppState extends ConsumerState<ObsidianApp> with WidgetsBindingOb
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Respeita a fonte grande do celular, mas até um limite: acima disso
+      // títulos e botões começam a ser cortados nas telas pequenas.
+      builder: (context, child) {
+        final phone = MediaQuery.sizeOf(context).width < 600;
+        final scaled = MediaQuery.withClampedTextScaling(maxScaleFactor: phone ? 1.1 : 1.15, child: child!);
+        if (!phone) return scaled;
+        final theme = Theme.of(context);
+        return Theme(data: theme.copyWith(textTheme: AppTheme.compact(theme.textTheme)), child: scaled);
+      },
     );
   }
 }
