@@ -20,33 +20,29 @@ Future<void> _render(String path, int size, {required bool background, double sc
     ..writeAsBytesSync(bytes!.buffer.asUint8List());
 }
 
-/// Fundo do ícone adaptativo do Android (mesmo degradê do ícone, sem cantos).
-Future<void> _background(String path, int size) async {
-  final recorder = ui.PictureRecorder();
-  final canvas = ui.Canvas(recorder);
-  final rect = ui.Rect.fromLTWH(0, 0, size.toDouble(), size.toDouble());
-  canvas.drawRect(
-    rect,
-    ui.Paint()
-      ..shader = ui.Gradient.radial(
-        rect.center.translate(0, size * 0.075),
-        size * 0.67,
-        const [ui.Color(0xFF6A2A14), ui.Color(0xFF2E1F3E), ui.Color(0xFF16121F)],
-        const [0, 0.55, 1],
-      ),
-  );
-  final image = await recorder.endRecording().toImage(size, size);
+/// PNG transparente (frente do ícone adaptativo: o cristal inteiro já está no fundo).
+Future<void> _empty(String path, int size) async {
+  final image = await ui.PictureRecorder().let((r) {
+    ui.Canvas(r);
+    return r.endRecording().toImage(size, size);
+  });
   final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
   File(path).writeAsBytesSync(bytes!.buffer.asUint8List());
+}
+
+extension<T> on T {
+  R let<R>(R Function(T) f) => f(this);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('gera assets da marca', () async {
     await _render('assets/images/icon.png', 1024, background: true, vivid: true);
-    await _background('assets/images/icon_background.png', 1024);
-    await _render('assets/images/icon_foreground.png', 1024, background: false, scale: 0.62, vivid: true);
+    // Fundo do ícone adaptativo: cristal ampliado, sem cantos (a máscara do Android recorta).
+    await _render('assets/images/icon_background.png', 1024, background: true, scale: 1.28, vivid: true);
+    await _empty('assets/images/icon_foreground.png', 1024);
     await _render('assets/images/splash_logo.png', 768, background: false, scale: 0.7, vivid: true);
+    await _render('assets/images/splash_android12.png', 1152, background: true, scale: 0.6, vivid: true);
     await _render('docs/images/logo.png', 512, background: true, vivid: true);
   });
 }

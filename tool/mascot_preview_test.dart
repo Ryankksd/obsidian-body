@@ -13,7 +13,7 @@ void main() {
     final canvas = ui.Canvas(recorder);
     canvas.drawRect(const ui.Rect.fromLTWH(0, 0, 1400, 760), ui.Paint()..color = const ui.Color(0xFF0B0A0F));
     // Linha 1: grande, idle em fases diferentes + piscando + pensando
-    final big = [(0.0, false), (0.45, false), (0.315, false), (0.1, true), (0.6, true)];
+    final big = [(0.1, false), (0.5, false), (0.74, false), (0.31, false), (0.15, true)];
     for (var i = 0; i < big.length; i++) {
       canvas.save();
       canvas.translate(20.0 + i * 275, 20);
@@ -31,11 +31,11 @@ void main() {
     }
     canvas.save();
     canvas.translate(700, 300);
-    VulkanMascotPainter(t: 0.3, thinking: true, backdrop: true).paint(canvas, const ui.Size.square(200));
+    VulkanMascotPainter(t: 0.55, thinking: true, backdrop: true).paint(canvas, const ui.Size.square(200));
     canvas.restore();
     canvas.save();
     canvas.translate(950, 300);
-    VulkanMascotPainter(t: 0.3).paint(canvas, const ui.Size.square(420));
+    VulkanMascotPainter(t: 0.5).paint(canvas, const ui.Size.square(420));
     canvas.restore();
     final image = await recorder.endRecording().toImage(1400, 760);
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);

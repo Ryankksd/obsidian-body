@@ -4,18 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
-/// Logo OBSIDIAN BODY: uma pedra de obsidiana lapidada em forma de anilha
-/// hexagonal facetada, com furo central e uma fissura de lava atravessando.
+/// Logo OBSIDIAN BODY: uma pedra de obsidiana lapidada em facetas grandes,
+/// grafite com o reflexo lilás do app na faceta do topo.
 /// Desenhado em código — a mesma pintura gera o ícone e o splash.
 class ObsidianLogo extends StatelessWidget {
   const ObsidianLogo({super.key, this.size = 96, this.glow = 1, this.background = false});
 
   final double size;
 
-  /// Intensidade do brilho da fissura (0..1), permite animar.
+  /// Intensidade do reflexo (0..1), permite animar.
   final double glow;
 
-  /// Desenha o fundo quadrado arredondado (para ícone de app).
+  /// Mantido por compatibilidade: o logo é sempre o cristal inteiro.
   final bool background;
 
   @override
@@ -30,166 +30,90 @@ class ObsidianLogo extends StatelessWidget {
 class ObsidianLogoPainter extends CustomPainter {
   ObsidianLogoPainter({this.glow = 1, this.background = false, this.vivid = false});
 
+  /// Intensidade do reflexo (0..1), permite animar.
   final double glow;
   final bool background;
 
-  /// Versão mais clara e brilhante, para o ícone do app (barra de tarefas,
-  /// tela inicial do celular), onde a versão escura some.
+  /// Mantido por compatibilidade com os geradores de assets.
   final bool vivid;
+
+  /// Facetas: (pontos em 0..1, cor no alto, cor embaixo). Cores do app:
+  /// obsidiana grafite + o reflexo lilás (sheen) na faceta do topo.
+  static const List<(List<Offset>, Color, Color)> _facets = [
+    (
+      [Offset(0, 0), Offset(0.37, 0), Offset(0.37, 0.41), Offset(0.2, 0.69), Offset(0, 0.27)],
+      Color(0xFF4A4562),
+      Color(0xFF2A2834),
+    ),
+    ([Offset(0.37, 0), Offset(0.69, 0), Offset(0.63, 0.2), Offset(0.37, 0.41)], Color(0xFF9A8FDC), Color(0xFF5B5388)),
+    ([Offset(0.69, 0), Offset(1, 0), Offset(1, 0.37), Offset(0.63, 0.2)], Color(0xFF5E577D), Color(0xFF34313F)),
+    ([Offset(0, 0.27), Offset(0.2, 0.69), Offset(0, 0.53)], Color(0xFF2A2932), Color(0xFF1E1D24)),
+    ([Offset(0, 0.53), Offset(0.2, 0.69), Offset(0.2, 1), Offset(0, 1)], Color(0xFF1C1C21), Color(0xFF0E0E12)),
+    ([Offset(0.37, 0.41), Offset(0.81, 1), Offset(0.2, 1), Offset(0.2, 0.69)], Color(0xFF1E1D25), Color(0xFF08080A)),
+    ([Offset(0.63, 0.2), Offset(1, 0.37), Offset(0.81, 1), Offset(0.37, 0.41)], Color(0xFF3C384E), Color(0xFF1A1A20)),
+    ([Offset(1, 0.37), Offset(1, 1), Offset(0.81, 1)], Color(0xFF17171C), Color(0xFF08080A)),
+  ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
     canvas.save();
     canvas.translate((size.width - s) / 2, (size.height - s) / 2);
+    final full = Offset.zero & Size.square(s);
+    final shape = RRect.fromRectAndRadius(full, Radius.circular(s * 0.225));
 
-    if (background) {
-      final bg = RRect.fromRectAndRadius(Offset.zero & Size.square(s), Radius.circular(s * 0.22));
-      canvas.drawRRect(
-        bg,
-        Paint()
-          ..shader =
-              (vivid
-                      ? const RadialGradient(
-                          colors: [Color(0xFF6A2A14), Color(0xFF2E1F3E), Color(0xFF16121F)],
-                          stops: [0, 0.55, 1],
-                          center: Alignment(0, 0.15),
-                          radius: 0.95,
-                        )
-                      : const RadialGradient(
-                          colors: [Color(0xFF1D1B26), AppColors.obsidian0],
-                          center: Alignment(-0.3, -0.4),
-                          radius: 1.1,
-                        ))
-                  .createShader(Offset.zero & Size.square(s)),
-      );
-      final k = vivid ? 0.82 : 0.72;
-      canvas.translate(s * (1 - k) / 2, s * (1 - k) / 2);
-      canvas.scale(k);
-    }
-
-    final c = Offset(s / 2, s / 2);
-    final rOuter = s * 0.46;
-    final rInner = s * 0.16;
-
-    // Vértices do hexágono externo (pedra lapidada) e interno (furo da anilha).
-    List<Offset> hex(double r, double rot) => List.generate(6, (i) {
-      final a = rot + i * math.pi / 3;
-      return c + Offset(math.cos(a), math.sin(a)) * r;
-    });
-    final outer = hex(rOuter, -math.pi / 2);
-    final inner = hex(rInner, -math.pi / 2);
-
-    // Halo de lava
-    if (glow > 0) {
-      canvas.drawCircle(
-        c,
-        rOuter * 1.02,
-        Paint()
-          ..color = AppColors.lava.withValues(alpha: (vivid ? 0.55 : 0.18) * glow)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.08),
-      );
-    }
-
-    // Facetas: cada trapézio entre o hexágono externo e o interno recebe um
-    // tom diferente, simulando a luz batendo no vidro vulcânico.
-    final facetShades = vivid
-        ? const [
-            Color(0xFF8676C8),
-            Color(0xFF5E5194),
-            Color(0xFF3B335F),
-            Color(0xFF28223F),
-            Color(0xFF443B6E),
-            Color(0xFF6F62AE),
-          ]
-        : const [
-            Color(0xFF3A3648), // topo-direita (mais iluminada, reflexo frio)
-            Color(0xFF24222E),
-            Color(0xFF15141B),
-            Color(0xFF0D0D11),
-            Color(0xFF1A1922),
-            Color(0xFF2C2938),
-          ];
-    for (var i = 0; i < 6; i++) {
-      final path = Path()
-        ..moveTo(outer[i].dx, outer[i].dy)
-        ..lineTo(outer[(i + 1) % 6].dx, outer[(i + 1) % 6].dy)
-        ..lineTo(inner[(i + 1) % 6].dx, inner[(i + 1) % 6].dy)
-        ..lineTo(inner[i].dx, inner[i].dy)
-        ..close();
-      canvas.drawPath(path, Paint()..color = facetShades[i]);
-      // Brilho vítreo
+    canvas.save();
+    canvas.clipRRect(shape);
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.6, s * 0.006)
+      ..strokeJoin = StrokeJoin.round
+      ..color = Colors.white.withValues(alpha: 0.22);
+    for (final (pts, top, bottom) in _facets) {
+      final path = Path()..addPolygon([for (final p in pts) Offset(p.dx * s, p.dy * s)], true);
       canvas.drawPath(
         path,
         Paint()
           ..shader = LinearGradient(
-            colors: [
-              AppColors.sheen.withValues(alpha: i == 0 || i == 5 ? 0.22 : 0.06),
-              Colors.transparent,
-            ],
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-          ).createShader(Offset.zero & Size.square(s)),
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [top, bottom],
+          ).createShader(path.getBounds()),
       );
+      // Aresta com luz fina: marca o corte do cristal.
+      canvas.save();
+      canvas.clipPath(path);
+      canvas.drawPath(path.shift(Offset(0, s * 0.004)), edge);
+      canvas.restore();
     }
 
-    // Arestas finas das facetas
-    final edge = Paint()
-      ..color = vivid ? const Color(0xFFB9ADF5).withValues(alpha: 0.6) : const Color(0xFF4A4560).withValues(alpha: 0.55)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.006;
-    for (var i = 0; i < 6; i++) {
-      canvas.drawLine(outer[i], inner[i], edge);
-    }
-    canvas.drawPath(Path()..addPolygon(outer, true), edge..strokeWidth = s * 0.01);
-    canvas.drawPath(Path()..addPolygon(inner, true), edge..strokeWidth = s * 0.008);
+    // Vinheta suave nas bordas.
+    canvas.drawRRect(
+      shape,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(0, -0.2),
+          radius: 0.9,
+          colors: [Colors.transparent, Colors.black.withValues(alpha: 0.35)],
+          stops: const [0.6, 1],
+        ).createShader(full),
+    );
+    // Reflexo de vidro no topo (pulsa com [glow]).
+    canvas.drawPath(
+      Path()..addPolygon([Offset(0.41 * s, 0.03 * s), Offset(0.5 * s, 0.03 * s), Offset(0.4 * s, 0.24 * s)], true),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.18 * glow.clamp(0.0, 1.0))
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.006),
+    );
+    canvas.restore();
 
-    // Furo central
-    canvas.drawPath(Path()..addPolygon(inner, true), Paint()..color = AppColors.obsidian0);
-
-    // Fissura de lava: do topo-esquerda ao furo e do furo à base-direita.
-    if (glow > 0) {
-      final crack = Path()
-        ..moveTo(c.dx - s * 0.20, c.dy - s * 0.40)
-        ..lineTo(c.dx - s * 0.13, c.dy - s * 0.30)
-        ..lineTo(c.dx - s * 0.16, c.dy - s * 0.24)
-        ..lineTo(c.dx - s * 0.09, c.dy - s * 0.15)
-        ..moveTo(c.dx + s * 0.09, c.dy + s * 0.14)
-        ..lineTo(c.dx + s * 0.15, c.dy + s * 0.22)
-        ..lineTo(c.dx + s * 0.12, c.dy + s * 0.28)
-        ..lineTo(c.dx + s * 0.21, c.dy + s * 0.39);
-      canvas.drawPath(
-        crack,
-        Paint()
-          ..color = AppColors.lava.withValues(alpha: 0.85 * glow)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * (vivid ? 0.075 : 0.05)
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * 0.025),
-      );
-      canvas.drawPath(
-        crack,
-        Paint()
-          ..shader = const LinearGradient(colors: [AppColors.ember, AppColors.lava, AppColors.magma])
-              .createShader(Offset.zero & Size.square(s))
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = s * (vivid ? 0.03 : 0.018)
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
-      // Brilho interno do furo (calor que vem de dentro)
-      canvas.drawPath(
-        Path()..addPolygon(inner, true),
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              AppColors.lava.withValues(alpha: (vivid ? 0.9 : 0.45) * glow),
-              Colors.transparent,
-            ],
-          ).createShader(Rect.fromCircle(center: c, radius: rInner)),
-      );
-    }
+    canvas.drawRRect(
+      shape.deflate(s * 0.004),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = s * 0.008
+        ..color = AppColors.sheen.withValues(alpha: 0.12),
+    );
     canvas.restore();
   }
 
