@@ -3,6 +3,19 @@
 Todas as mudanças relevantes deste projeto são documentadas aqui.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.3] - 2026-12-18
+
+### Celular
+- Nada mais cortado na tela inicial: os nomes dos cartões (Sequência, Semana, Volume semanal, Recordes) ganharam a linha inteira, e o cartão "Próximo treino" põe o Vulkan no canto de cima para o título e o botão usarem a largura toda.
+- Layout mais compacto: títulos, números, espaços e gráficos um pouco menores, para caber mais na tela com menos rolagem. Botões e áreas de toque continuam no tamanho confortável para o dedo.
+- A barra de baixo não quebra mais "Progresso" em duas linhas, e as datas dos gráficos não se sobrepõem.
+- A fonte grande do sistema é respeitada até um limite, para não cortar títulos e botões.
+
+### Desempenho
+- No Android, o app pede a taxa de atualização máxima da tela (90/120 Hz), em vez de ficar em 60 Hz.
+- O Vulkan pausa a animação enquanto a tela rola.
+- O fundo do app é desenhado uma vez e reaproveitado, e a barra de baixo não tem mais sombra desfocada.
+
 ## [1.6.2] - 2026-12-18
 
 ### Corrigido
